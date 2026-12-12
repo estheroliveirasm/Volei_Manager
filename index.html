@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0e1620"><title>Vôlei Manager</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="topbar wrap">
+  <a class="brand" href="./"><span class="brand-mark">VM</span>Vôlei Manager</a>
+  <div class="top-actions"><span class="version">Pré-temporada 2026</span><button class="ghost-button" id="newCareerTop" hidden>Minhas carreiras</button></div>
+</header>
+
+<main id="landing" class="wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Construa um time campeão.</h1>
+      <p class="intro">Assuma o comando, monte seu elenco e leve seu clube ao topo do vôlei feminino. Treine atletas, controle o caixa e dispute a temporada rodada por rodada.</p>
+      <div class="hero-actions">
+        <button class="primary-button" id="startCareer">Começar carreira</button>
+        
+      </div>
+      <div id="careers" class="careers"></div>
+    </div>
+    <div class="hero-art"><img class="logo" src="assets/logo.jpg" alt="Vôlei Manager"></div>
+  </section>
+  <section class="feature-grid">
+    <article><h2>Monte seu elenco</h2><p>Veja titulares por posição e invista em treinos para evoluir suas atletas.</p></article>
+    <article><h2>Domine a gestão</h2><p>Cada treino custa caixa. Prêmios e vitórias trazem receita nova a cada rodada.</p></article>
+    <article><h2>Viva cada partida</h2><p>Acompanhe set a set e confira a tabela de classificação atualizada.</p></article>
+  </section>
+</main>
+
+<main id="dash" class="wrap" hidden></main>
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+<dialog id="careerDialog" class="career-dialog">
+  <div class="dialog-top"><span class="step-indicator" id="stepIndicator">Etapa 1 de 2</span><button class="icon-close" id="closeDialog" aria-label="Fechar">×</button></div>
+  <section id="trainerStep">
+    <h2>Quem vai comandar?</h2>
+    <p class="dialog-text">Crie o perfil da sua treinadora.</p>
+    <label for="trainerName">Nome</label><input id="trainerName" maxlength="32" placeholder="Ex.: Ana Oliveira" autocomplete="off">
+    <div class="form-row"><div><label for="trainerAge">Idade</label><input id="trainerAge" type="number" min="18" max="90" value="30"></div>
+    <div><label for="trainerCountry">Nacionalidade</label><select id="trainerCountry"><option>Brasileira</option><option>Italiana</option><option>Argentina</option><option>Turca</option><option>Americana</option><option>Polonesa</option><option>Outra</option></select></div></div>
+    <label id="avatarLabel">Escolha um avatar</label><div class="avatar-picker" id="avatarPicker" role="radiogroup" aria-labelledby="avatarLabel"></div>
+    <button class="primary-button full-button" id="toClubStep">Escolher clube</button><p class="form-error" id="trainerError"></p>
+  </section>
+  <section id="clubStep" hidden>
+    <h2>Escolha seu primeiro desafio.</h2>
+    <p class="dialog-text">Sua reputação começa como iniciante.</p>
+    <label for="careerMode">Modo de carreira</label><select id="careerMode"><option value="free">Carreira livre</option><option value="objectives">Carreira com objetivos</option><option value="custom">Modo personalizado</option></select>
+    <label>Clubes disponíveis</label><div class="club-list" id="clubList"></div>
+    <p class="demo-note">Clubes fictícios de demonstração. Os clubes reais entram após a validação dos elencos e divisões.</p>
+    <div class="form-actions"><button class="secondary-button" id="backToTrainer">Voltar</button><button class="primary-button" id="createCareer">Criar carreira</button></div><p class="form-error" id="clubError"></p>
+  </section>
+</dialog>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="js/app.js"></script></body></html>

@@ -1,0 +1,177 @@
+[
+ {
+  "id": "sesc-rj-flamengo",
+  "name": "SESC RJ Flamengo",
+  "city": "Rio de Janeiro, RJ",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "sesi-volei-bauru",
+  "name": "SESI Vôlei Bauru",
+  "city": "Bauru, SP",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "dentil-praia-clube",
+  "name": "Dentil Praia Clube",
+  "city": "Uberlândia, MG",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "gerdau-minas",
+  "name": "Gerdau Minas",
+  "city": "Belo Horizonte, MG",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "osasco-sao-cristovao-saude",
+  "name": "Osasco São Cristóvão Saúde",
+  "city": "Osasco, SP",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "fluminense",
+  "name": "Fluminense",
+  "city": "Rio de Janeiro, RJ",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "batavo-mackenzie",
+  "name": "Batavo Mackenzie",
+  "city": "Belo Horizonte, MG",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "brasilia-volei-brb",
+  "name": "Brasília Vôlei/BRB",
+  "city": "Brasília, DF",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "sancor-seguros-volei-londrina",
+  "name": "Sancor Seguros Vôlei Londrina",
+  "city": "Londrina, PR",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "paulistano-barueri",
+  "name": "Paulistano Barueri",
+  "city": "Barueri, SP",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "e-c-pinheiros",
+  "name": "E.C. Pinheiros",
+  "city": "São Paulo, SP",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "brusque-volei",
+  "name": "Brusque Vôlei",
+  "city": "Brusque, SC",
+  "tier": "Superliga A",
+  "real": true
+ },
+ {
+  "id": "tijuca-tenis-clube-b",
+  "name": "Tijuca Tênis Clube",
+  "city": "Rio de Janeiro, RJ",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "renasce-sorocaba-b",
+  "name": "Renasce Sorocaba",
+  "city": "Sorocaba, SP",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "napoli-cacadorense-b",
+  "name": "Napoli Caçadorense",
+  "city": "Caçador, SC",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "prefeitura-de-chapeco-acv-b",
+  "name": "Prefeitura de Chapecó/ACV",
+  "city": "Chapecó, SC",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "vila-nova-b",
+  "name": "Vila Nova",
+  "city": "Goiânia, GO",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "cora-sao-caetano-b",
+  "name": "Cora São Caetano",
+  "city": "São Caetano do Sul, SP",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "bnb-rede-cuca-b",
+  "name": "BNB Rede Cuca",
+  "city": "Fortaleza, CE",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "sesi-bauru-b",
+  "name": "SESI Bauru",
+  "city": "Bauru, SP",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "ascade-ace-b",
+  "name": "Ascade/Ace",
+  "city": "Brasília, DF",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "realizar-inter-fupes-b",
+  "name": "Realizar Inter Fupes",
+  "city": "Santos, SP",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "mampituba-radar-unesc-fme-criciuma-b",
+  "name": "Mampituba Radar/Unesc FME Criciúma",
+  "city": "Criciúma, SC",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "pinhalense-zagonel-b",
+  "name": "Pinhalense Zagonel",
+  "city": "Pinhalzinho, SC",
+  "tier": "Superliga B",
+  "real": true
+ },
+ {
+  "id": "clube-de-regatas-do-flamengo-b",
+  "name": "Clube de Regatas do Flamengo",
+  "city": "Rio de Janeiro, RJ",
+  "tier": "Superliga B",
+  "real": true
+ }
+]

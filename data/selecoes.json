@@ -1,0 +1,617 @@
+[
+{
+"id": "sel-bra",
+"nome": "Brasil",
+"rating": 82,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Macris",
+"Roberta Ratzke"
+],
+"Oposta": [
+"Rosamaria",
+"Kisy",
+"Tainara"
+],
+"Ponteira": [
+"Gabi",
+"Ana Cristina",
+"Julia Bergmann",
+"Maiara Basso",
+"Helena Wenk"
+],
+"Central": [
+"Julia Kudiess",
+"Diana Duarte",
+"Lorena Viezel",
+"Luzia Nezzo",
+"Larissa Besen"
+],
+"Líbero": [
+"Nyeme",
+"Natália Araujo",
+"Marcelle Mattos"
+]
+},
+{
+"id": "sel-ita",
+"nome": "Itália",
+"rating": 84,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Alessia Orro",
+"Carlotta Cambi",
+"Francesca Scola"
+],
+"Oposta": [
+"Paola Egonu",
+"Ekaterina Antropova",
+"Merit Adigwe",
+"Binto Diop",
+"Josephine Obossa"
+],
+"Ponteira": [
+"Myriam Sylla",
+"Stella Nervini",
+"Gaia Giovannini",
+"Ilaria Spirito",
+"Ilenia Moro",
+"Loveth Omoruyi"
+],
+"Central": [
+"Anna Danesi",
+"Sarah Fahr",
+"Linda Nwakalor",
+"Linda Manfredini",
+"Denise Meli"
+],
+"Líbero": [
+"Eleonora Fersino"
+]
+},
+{
+"id": "sel-tur",
+"nome": "Turquia",
+"rating": 83,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Cansu Özbay",
+"Elif Şahin",
+"Dilay Özdemir",
+"Buse Ünal"
+],
+"Oposta": [
+"Melissa Vargas",
+"Ayşe Çürük",
+"Beren Yeşilırmak"
+],
+"Ponteira": [
+"Hande Baladın",
+"İlkin Aydın",
+"Saliha Şahin",
+"Yaprak Erkek",
+"Aylin Uysalcan",
+"Defne Basyolcu"
+],
+"Central": [
+"Zehra Güneş",
+"Sinead Jack",
+"Deniz Uyanık",
+"Berka Buse Özden",
+"Ezel Balık",
+"Karmen Aksoy"
+],
+"Líbero": [
+"Gizem Örge",
+"Melis Yılmaz",
+"Eylül Akarçeşme"
+]
+},
+{
+"id": "sel-usa",
+"nome": "Estados Unidos",
+"rating": 80,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Micha Hancock",
+"Jordyn Poulter",
+"Saige Ka'aha'aina-Torres",
+"Rachel Fairbanks"
+],
+"Oposta": [
+"Jordan Thompson",
+"Stephanie Samedy",
+"Samantha Francis"
+],
+"Ponteira": [
+"Avery Skinner",
+"Simone Lee",
+"Madison Kubik",
+"Logan Eggleston"
+],
+"Central": [
+"Asjia O'Neal",
+"Anna Stevenson",
+"Dana Rettke",
+"Chiaka Ogbogu",
+"Molly McCage"
+],
+"Líbero": [
+"Morgan Hentz",
+"Alexis Rodriguez"
+]
+},
+{
+"id": "sel-pol",
+"nome": "Polônia",
+"rating": 79,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Alicja Grabka",
+"Gabriela Makarowska-Kulej",
+"Katarzyna Wenerska"
+],
+"Oposta": [
+"Magdalena Stysiak",
+"Julia Szczurowska",
+"Aleksandra Rasinska",
+"Oliwia Sieradzka"
+],
+"Ponteira": [
+"Julita Piasecka",
+"Martyna Łukasik",
+"Monika Lampkowska",
+"Julia Orzoł",
+"Weronika Szlagowska",
+"Paulina Damaske"
+],
+"Central": [
+"Anna Obiała",
+"Sonia Stefanik",
+"Natalia Kecher",
+"Maja Koput",
+"Magdalena Jurczyk"
+],
+"Líbero": [
+"Aleksandra Szczyglowska",
+"Justyna Lysiak"
+]
+},
+{
+"id": "sel-jpn",
+"nome": "Japão",
+"rating": 78,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Nanami Seki",
+"Erika Sakae",
+"Tsukasa Nakagawa",
+"Tamaki Tonozaki"
+],
+"Oposta": [],
+"Ponteira": [
+"Mayu Ishikawa",
+"Yoshino Sato",
+"Yukiko Wada",
+"Hinata Shigihara",
+"Ameze Miyabe",
+"Ayane Kitamado",
+"Miku Akimoto"
+],
+"Central": [
+"Haruyo Shimamura",
+"Ayaka Araki",
+"Nichika Yamada",
+"Maki Yamaguchi",
+"Airi Miyabe",
+"Miina Inoue"
+],
+"Líbero": [
+"Manami Kojima",
+"Miiku Iwasawa",
+"Satomi Fukudome",
+"Mana Nishizaki"
+]
+},
+{
+"id": "sel-srb",
+"nome": "Sérvia",
+"rating": 78,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Maja Ognjenović",
+"Slađana Mirković",
+"Rada Perović",
+"Marija Miljević"
+],
+"Oposta": [
+"Tijana Bošković",
+"Vanja Bukilić"
+],
+"Ponteira": [
+"Aleksandra Uzelac",
+"Vanja Ivanović",
+"Anja Zubić",
+"Nina Čajić",
+"Nada Antonović",
+"Branka Tica"
+],
+"Central": [
+"Hena Kurtagić",
+"Maja Aleksić",
+"Minja Osmajić",
+"Ljubica Milojević",
+"Maša Kirov"
+],
+"Líbero": [
+"Aleksandra Jegdić",
+"Stefana Pakić",
+"Bojana Gočanin"
+]
+},
+{
+"id": "sel-chn",
+"nome": "China",
+"rating": 76,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Linyu Diao",
+"Zixuan Zhang",
+"Shengyu Xie"
+],
+"Oposta": [
+"Xiangyu Gong",
+"Shuming Yang",
+"Yetong Zhou"
+],
+"Ponteira": [
+"Yushan Zhuang",
+"Xin Tang",
+"Chenxuan Li",
+"Yuhan Dong",
+"Feifan Ni",
+"Xingchen Zhu"
+],
+"Central": [
+"Yuanyuan Wang",
+"Houyu Chen",
+"Aoqian Wang",
+"Jiabao Jin",
+"Zhongnan Guo"
+],
+"Líbero": [
+"Mengjie Wang"
+]
+},
+{
+"id": "sel-can",
+"nome": "Canadá",
+"rating": 75,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Courtney Baker",
+"Brie Fransen",
+"Quinn Pelland"
+],
+"Oposta": [
+"Kiera Van Ryk",
+"Anna Smrek"
+],
+"Ponteira": [
+"Alexa Gray",
+"Andrea Mitrovic",
+"Hilary Howe",
+"Abagayle Guezen",
+"Katerina Georgiadis"
+],
+"Central": [
+"Jazmine Ruth White",
+"Emily Maglio",
+"Nyadholi Thokbuom",
+"Jessica Andrews"
+],
+"Líbero": [
+"Kacey Jost",
+"Olivia Andulajevic"
+]
+},
+{
+"id": "sel-ned",
+"nome": "Países Baixos",
+"rating": 76,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Sarah van Aalen",
+"Britt Bongaerts"
+],
+"Oposta": [
+"Nicole van de Vosse",
+"Elles Dambrink"
+],
+"Ponteira": [
+"Jolien Knollema",
+"Laura Jansen",
+"Iris Vos",
+"Marrit Jasper",
+"Helena Kok"
+],
+"Central": [
+"Marije ten Brinke",
+"Suus Gerritsen",
+"Indy Baijens",
+"Britte Stuut",
+"Eline Timmerman"
+],
+"Líbero": [
+"Hester Jasper",
+"Florien Reesink"
+]
+},
+{
+"id": "sel-dom",
+"nome": "República Dominicana",
+"rating": 75,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Niverka Marte",
+"Camila de la Rosa"
+],
+"Oposta": [
+"Alondra Tapia",
+"Gaila González"
+],
+"Ponteira": [
+"Flormarie Heredia",
+"Massiel Matos",
+"Yonkaira Peña",
+"Brayelin Martínez",
+"Larysmer Martínez",
+"Katielle Alonzo"
+],
+"Central": [
+"Geraldine González",
+"Florangel Terrero",
+"Jineiry Martínez"
+],
+"Líbero": [
+"Brenda Castillo",
+"Yaneirys Rodríguez"
+]
+},
+{
+"id": "sel-ger",
+"nome": "Alemanha",
+"rating": 74,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Hannah Elisabeth Kohn",
+"Sarah Straube"
+],
+"Oposta": [
+"Emilia Weske",
+"Lena Kindermann",
+"Mia Kirchhoff"
+],
+"Ponteira": [
+"Antonia Stautz",
+"Maria Tabacuks",
+"Lina Alsmeier",
+"Pia Timmer",
+"Romy-Aylin Jatzko",
+"Leana Grozer"
+],
+"Central": [
+"Marie Schölzel",
+"Anastasia Cekulaev",
+"Camilla Weitzel",
+"Monique Strubbe",
+"Mette Pfeffer"
+],
+"Líbero": [
+"Patricia Nestler",
+"Annie Cesar",
+"Emma Sambale"
+]
+},
+{
+"id": "sel-bel",
+"nome": "Bélgica",
+"rating": 72,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Elise Van Sas",
+"Lara Nagels",
+"Charlotte Krenicky"
+],
+"Oposta": [
+"Pauline Martin",
+"Liese Verhelst"
+],
+"Ponteira": [
+"Britt Herbots",
+"Saar Bertels",
+"Tea Radovic",
+"Nel Demeyer",
+"Janne Deleu",
+"Pauline Luyten"
+],
+"Central": [
+"Nathalie Lemmens",
+"Anna Koulberg",
+"Britt Fransen",
+"Flore Maes"
+],
+"Líbero": [
+"Noor Debouck",
+"Britt Rampelberg"
+]
+},
+{
+"id": "sel-fra",
+"nome": "França",
+"rating": 73,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Nina Stojiljkovic",
+"Eve Mathi",
+"Lena Chameaux",
+"Enora Danard-Selosse"
+],
+"Oposta": [
+"Iman Ndiaye",
+"Cyrielle Depie"
+],
+"Ponteira": [
+"Héléna Cazaute",
+"Lilou Ratahiry",
+"Maéva Schalk",
+"Jade Cholet",
+"Amélie Rotar",
+"Halimatou Bah"
+],
+"Central": [
+"Fatoumata Fanguedou",
+"Amandha Sylves",
+"Judith Brunier-Balandras",
+"Eva Elouga",
+"Camille Massuel"
+],
+"Líbero": [
+"Manon Jaegy",
+"Juliette Gelin"
+]
+},
+{
+"id": "sel-tha",
+"nome": "Tailândia",
+"rating": 73,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Pornpun Guedpard",
+"Natthanicha Jaisaen",
+"Serah Ankomah"
+],
+"Oposta": [
+"Papatchaya Phontham",
+"Nannaphat Moonjakham",
+"Pimpichaya Kokram",
+"Supawadee Panwilai"
+],
+"Ponteira": [
+"Warisara Seetaloed",
+"Sasipapron Janthawisut",
+"Ajcharaporn Kongyot",
+"Nirarach Srikuta",
+"Kantima Aekpatcha",
+"Jidapa Nahuanong"
+],
+"Central": [
+"Kanyarat Kunmueang",
+"Thatdao Nuekjang",
+"Wimonrat Thanapan",
+"Kaewkalaya Kamulthala"
+],
+"Líbero": [
+"Piyanut Pannoy",
+"Kalyarat Khamwong"
+]
+},
+{
+"id": "sel-cze",
+"nome": "República Tcheca",
+"rating": 70,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Pavla Smidova",
+"Kveta Grabovska",
+"Anna Pragerova"
+],
+"Oposta": [
+"Gabriela Orvosova",
+"Monika Brancuska"
+],
+"Ponteira": [
+"Eva Svobodova",
+"Helena Grozer",
+"Michaela Mlejnkova",
+"Magdalena Bukovska",
+"Petra Indrova",
+"Bara Rejmanova"
+],
+"Central": [
+"Ema Kneiflova",
+"Silvie Pavlova",
+"Ela Koulisiani",
+"Magdalena Jehlarova"
+],
+"Líbero": [
+"Daniela Digrinova",
+"Veronika Dostalova"
+]
+},
+{
+"id": "sel-bul",
+"nome": "Bulgária",
+"rating": 70,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Lora Slavcheva",
+"Dimana Ivanova",
+"Margarita Guncheva"
+],
+"Oposta": [
+"Mikaela Stoyanova",
+"Merelin Nikolova"
+],
+"Ponteira": [
+"Maria Koleva",
+"Miroslava Paskova",
+"Aleksandra Milanova",
+"Monika Krasteva",
+"Tsvetelina Ilieva",
+"Kalina Veneva"
+],
+"Central": [
+"Borislava Saykova",
+"Darina Naneva",
+"Kaya Nikolova"
+],
+"Líbero": [
+"Mila Pashkuleva",
+"Zhana Todorova",
+"Viktoria Ninova"
+]
+},
+{
+"id": "sel-ukr",
+"nome": "Ucrânia",
+"rating": 70,
+"fonte": "VNL 2026",
+"Levantadora": [
+"Stanislava Parfonova",
+"Daria Sharhorodska",
+"Olena Napalkova"
+],
+"Oposta": [
+"Viktoriia Danchak",
+"Anna Artyshuk"
+],
+"Ponteira": [
+"Oleksandra Milenko",
+"Valeriia Nudha",
+"Marta Fedyk",
+"Yuliia Dymar"
+],
+"Central": [
+"Diana Meliushkyna",
+"Kateryna Zhylinska",
+"Svitlana Dorsman",
+"Zharkova Kima",
+"Uliana Kotar"
+],
+"Líbero": [
+"Alika Lutsenko",
+"Arina Boiko"
+]
+}
+]
