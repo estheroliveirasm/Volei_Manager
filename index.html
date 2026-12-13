@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#2a0a3d"><title>Vôlei Manager</title>
+<meta name="theme-color" content="#100a17"><title>Vôlei Manager</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="stylesheet" href="css/style.css"></head>
 <body>
 <header class="topbar wrap">
   <a class="brand" href="./"><img class="brand-mark" src="assets/icon-192.png" alt="">Vôlei Manager</a>
-  <div class="top-actions"><span class="version">Versão 4</span><button class="ghost-button" id="newCareerTop" hidden>Minhas carreiras</button></div>
+  <div class="top-actions"><span class="version">Versão 6</span><button class="ghost-button" id="newCareerTop" hidden>Minhas carreiras</button></div>
 </header>
 
 <main id="landing" class="wrap">
@@ -32,6 +32,7 @@
 <main id="dash" class="wrap" hidden></main>
 <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
 
+<dialog id="resultDialog"></dialog>
 <dialog id="careerDialog" class="career-dialog">
   <div class="dialog-top"><span class="step-indicator" id="stepIndicator">Etapa 1 de 2</span><button class="icon-close" id="closeDialog" aria-label="Fechar">×</button></div>
   <section id="trainerStep">
@@ -54,4 +55,4 @@
   </section>
 </dialog>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
-<script src="js/app.js"></script><script src="js/torneios.js"></script></body></html>
+<script src="js/app.js"></script><script src="js/torneios.js"></script><script src="js/extras.js"></script><script src="js/ui.js"></script></body></html>

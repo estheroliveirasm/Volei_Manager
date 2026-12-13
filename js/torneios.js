@@ -90,13 +90,16 @@ const btn = (act, label, cls = "primary-button") => `<button class="${cls}" data
 const games = k => k.log.filter(g => g.me || /Semi|Final|3º/.test(g.phase)).reverse().map(g => `<div class="result"><span><small>${g.phase}</small> ${esc(g.a)} <b>${g.hs} x ${g.as}</b> ${esc(g.b)}</span><span>${g.sets.map(x => x.join("-")).join(" / ")}</span></div>`).join("");
 function cupCard(key, title, ready, why) {
   const k = cups()[key];
-  const body = !k ? (ready ? btn("new:" + key, "Começar") : `<p class="note">${why}</p>`) : `${k.champ ? `<p><b>Campeão: ${esc(k.champ.n)}</b></p>` : btn("step:" + key, k.groups ? "Jogar fase de grupos" : `Jogar ${k.alive.length === 8 ? "quartas" : k.alive.length === 4 ? "semifinais" : "final"}`)}${games(k) || `<p class="note">${k.teams.map(t => esc(t.n)).join(", ")}</p>`}`;
+  const body = !k ? (ready ? btn("new:" + key, "Começar") : `<p class="note">${why}</p>`) : `${k.champ ? `<p><b>Campeão: ${esc(k.champ.n)}</b></p>` : btn("step:" + key, k.groups ? "Jogar fase de grupos" : `Jogar ${k.alive.length === 8 ? "quartas" : k.alive.length === 4 ? "semifinais" : "final"}`) + " " + btn("all:" + key, "Simular tudo", "ghost-button")}${games(k) || `<p class="note">${k.teams.map(t => esc(t.n)).join(", ")}</p>`}`;
   return `<div class="card cup"><h4>${title}</h4>${body}</div>`;
 }
 function vnlCard() {
   const v = cups().vnl;
   if (!leagueEnded()) return `<div class="card cup"><h4>VNL</h4><p class="note">A convocação abre quando a fase de classificação do clube terminar.</p></div>`;
-  if (!v) return `<div class="card cup"><h4>VNL</h4><p>Escolha a seleção que você vai comandar.</p><div class="controls"><select id="vnlSel">${sels.map(x => `<option value="${x.id}"${x.nome === "Brasil" ? " selected" : ""}>${esc(x.nome)}</option>`).join("")}</select>${btn("vnl", "Convocar")}</div></div>`;
+  if (!v) {
+    const inv = C.rep >= 80 ? sels.find(x => x.nome === "Brasil") : sels[[...(C.id + C.season)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % sels.length];
+    return `<div class="card cup"><h4>VNL</h4>${C.rep < 70 ? `<p class="note">Nenhuma seleção chamou você. Os convites chegam com reputação 70 ou mais (a sua é ${C.rep}).</p>` : `<p>📩 A seleção de <b>${esc(inv.nome)}</b> convidou você para a VNL.</p>${btn("vnl:" + inv.id, "Aceitar convite")}`}</div>`;
+  }
   const tb = standings(v.teams, v.res).map(x => ({ ...x, i: x.c.vnl ? 0 : 1 }));
   const list = v.week < 3 ? `<p>Convocadas para a semana ${v.week + 1}: <b>${v.called.length}</b> (de 12 a 14)</p><div class="calls">${roster(sels.find(x => x.id === v.sel)).map(p => `<button class="train-btn${v.called.includes(p.name) ? " on" : ""}" aria-pressed="${v.called.includes(p.name)}" data-cup="call:${esc(p.name)}"${v.out.includes(p.name) ? " disabled" : ""}>${esc(p.name)} (${p.pos}, ${p.r})</button>`).join("")}</div>` : "";
   return `<div class="card cup"><h4>VNL</h4>${v.champ ? `<p><b>Campeã: ${esc(v.champ.n)}</b></p>${v.awards.map(a => `<p>${esc(a)}</p>`).join("")}` : list + btn("vnlstep", v.week < 3 ? `Jogar semana ${v.week + 1}` : "Jogar fase final")}${games(v)}${v.week ? table(tb) : ""}</div>`;
@@ -109,13 +112,15 @@ V.cups = () => {
 };
 $("#dash").addEventListener("click", e => {
   const b = e.target.closest("[data-cup]"); if (!b) return;
-  const [act, arg] = b.dataset.cup.split(":");
+  const [act, arg] = b.dataset.cup.split(":"), before = cups()[arg]?.log.length || 0;
   if (act === "new") createCup(arg);
   else if (act === "step") stepCup(arg);
-  else if (act === "vnl") startVnl($("#vnlSel").value);
+  else if (act === "all") while (!cups()[arg].champ) stepCup(arg);
+  else if (act === "vnl") startVnl(arg);
   else if (act === "vnlstep") stepVnl();
   else if (act === "call") { const v = cups().vnl; v.called = v.called.includes(arg) ? v.called.filter(x => x !== arg) : [...v.called, arg] }
   save(); render();
+  if (act === "step" || act === "all") { const k = cups()[arg], mineNew = k.log.slice(before).filter(g => g.me); popup(CUP_NAMES[arg], (k.champ ? `<p><b>Campeão: ${esc(k.champ.n)}</b></p>` : "") + (games({ log: mineNew.length ? mineNew : k.log.slice(before) }))) }
 });
 function finishCups() {
   for (const key of ["copa", "po", "mun"]) {
