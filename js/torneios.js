@@ -49,11 +49,7 @@ function crown(key, k, champ, vice) {
     C.budget += prize; C.rep = Math.min(100, C.rep + 8); C.conf = clamp(C.conf + 10, 0, 100);
     (C.titles ??= []).push(`${C.season}: ${name}`);
   }
-<<<<<<< HEAD
   if (key === "po" && !C.club.sel && !isA(C)) C.promoted = !!(champ.me || vice.me);
-=======
-  if (key === "po" && C.club.tier.endsWith("B")) C.promoted = !!(champ.me || vice.me);
->>>>>>> d9ef5eae2d9b80b9f246d3ad94b8471fc000f852
 }
 
 /* VNL: convocação, 3 semanas de 4 jogos, finais e prêmios */
