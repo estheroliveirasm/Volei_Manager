@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1d0f22"><title>Vôlei Manager</title>
+<meta name="theme-color" content="#100a17"><title>Vôlei Manager</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="stylesheet" href="css/style.css"></head>
 <body>
 <header class="topbar wrap">
-  <a class="brand" href="./"><span class="brand-mark">VM</span>Vôlei Manager</a>
-  <div class="top-actions"><span class="version">Pré-temporada 2026</span><button class="ghost-button" id="newCareerTop" hidden>Minhas carreiras</button></div>
+  <a class="brand" href="./"><img class="brand-mark" src="assets/icon-192.png" alt="">Vôlei Manager</a>
+  <div class="top-actions"><span class="version">Versão 9</span><button class="ghost-button" id="newCareerTop" hidden>Minhas carreiras</button></div>
 </header>
 
 <main id="landing" class="wrap">
@@ -32,13 +32,14 @@
 <main id="dash" class="wrap" hidden></main>
 <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
 
+<dialog id="resultDialog"></dialog>
 <dialog id="careerDialog" class="career-dialog">
   <div class="dialog-top"><span class="step-indicator" id="stepIndicator">Etapa 1 de 2</span><button class="icon-close" id="closeDialog" aria-label="Fechar">×</button></div>
   <section id="trainerStep">
     <h2>Quem vai comandar?</h2>
     <p class="dialog-text">Crie o perfil da sua treinadora.</p>
     <label for="trainerName">Nome</label><input id="trainerName" maxlength="32" placeholder="Ex.: Ana Oliveira" autocomplete="off">
-    <div class="form-row"><div><label for="trainerAge">Idade</label><input id="trainerAge" type="number" min="18" max="90" value="30"></div>
+    <div class="form-row"><div><label for="trainerAge">Idade</label><select id="trainerAge"></select></div>
     <div><label for="trainerCountry">Nacionalidade</label><select id="trainerCountry"><option>Brasileira</option><option>Italiana</option><option>Argentina</option><option>Turca</option><option>Americana</option><option>Polonesa</option><option>Outra</option></select></div></div>
     <label id="avatarLabel">Escolha um avatar</label><div class="avatar-picker" id="avatarPicker" role="radiogroup" aria-labelledby="avatarLabel"></div>
     <button class="primary-button full-button" id="toClubStep">Escolher clube</button><p class="form-error" id="trainerError"></p>
@@ -46,11 +47,12 @@
   <section id="clubStep" hidden>
     <h2>Escolha seu primeiro desafio.</h2>
     <p class="dialog-text">Sua reputação começa como iniciante.</p>
-    <label for="careerMode">Modo de carreira</label><select id="careerMode"><option value="free">Carreira livre</option><option value="objectives">Carreira com objetivos</option></select>
-    <label>Clubes disponíveis</label><div class="club-list" id="clubList"></div>
+    <label for="careerMode">Modo de carreira</label><select id="careerMode"><option value="free">Carreira livre</option><option value="objectives">Carreira com objetivos</option><option value="custom">Criar meu time (começa na Superliga C)</option></select>
+    <div id="customTeam" hidden><label for="teamName">Nome do time</label><input id="teamName" maxlength="32" placeholder="Ex.: Santa Maria Vôlei" autocomplete="off"><label for="teamCity">Cidade</label><input id="teamCity" maxlength="32" placeholder="Ex.: Santa Maria, RS" autocomplete="off"></div>
+    <label id="clubLabel">Clubes disponíveis</label><div class="club-list" id="clubList"></div>
     <p class="demo-note">Os clubes da Superliga A usam elencos reais (algumas posições ainda são estimadas pelo jogo). Os elencos da Superliga B e as atletas completadas são criados pelo jogo.</p>
     <div class="form-actions"><button class="secondary-button" id="backToTrainer">Voltar</button><button class="primary-button" id="createCareer">Criar carreira</button></div><p class="form-error" id="clubError"></p>
   </section>
 </dialog>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
-<script src="js/app.js"></script></body></html>
+<script src="js/app.js"></script><script src="js/torneios.js"></script><script src="js/extras.js"></script><script src="js/agenda.js"></script><script src="js/transfer.js"></script><script src="js/ui.js"></script></body></html>

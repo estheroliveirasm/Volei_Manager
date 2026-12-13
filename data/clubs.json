@@ -173,5 +173,82 @@
   "city": "Rio de Janeiro, RJ",
   "tier": "Superliga B",
   "real": true
+ },
+ {
+  "id": "c-25",
+  "name": "Santa Maria Vôlei",
+  "city": "Santa Maria, RS",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-26",
+  "name": "Serra Azul VC",
+  "city": "Caxias do Sul, RS",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-27",
+  "name": "Atlético Litoral",
+  "city": "Itajaí, SC",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-28",
+  "name": "Vale Verde Vôlei",
+  "city": "Lajeado, RS",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-29",
+  "name": "Aurora do Norte",
+  "city": "Londrina, PR",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-30",
+  "name": "Pampa Esporte Clube",
+  "city": "Pelotas, RS",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-31",
+  "name": "Ipê Roxo VC",
+  "city": "Franca, SP",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-32",
+  "name": "Mirante Vôlei",
+  "city": "Juiz de Fora, MG",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-33",
+  "name": "Cerrado Sports",
+  "city": "Anápolis, GO",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-34",
+  "name": "Maré Alta VC",
+  "city": "Aracaju, SE",
+  "tier": "Superliga C",
+  "real": false
+ },
+ {
+  "id": "c-35",
+  "name": "União das Águas",
+  "city": "Marabá, PA",
+  "tier": "Superliga C",
+  "real": false
  }
 ]
