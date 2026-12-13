@@ -12,6 +12,17 @@ signFree = (...a) => windowOpen() ? f0(...a) : closed();
 loan = (...a) => windowOpen() ? l0(...a) : closed();
 sell = (...a) => windowOpen() ? s0(...a) : closed();
 
+/* os outros clubes também contratam durante a janela; quanto mais você disparar, mais eles reforçam o elenco */
+function aiSign() {
+  const c = C, rivals = c.teams.slice(1); if (!rivals.length) return; c.tgrow ??= {};
+  const mean = rivals.reduce((t, x) => t + x.str, 0) / rivals.length, p = Math.min(.4, .06 + Math.max(0, S() - mean - 3) * .025);
+  const top = [...rivals].sort((a, b) => b.str - a.str).slice(0, 3);
+  rivals.forEach(t => {
+    if (Math.random() >= p || t.str >= 96 || (t.sg || 0) >= 5) return;
+    t.str += 1; t.sg = (t.sg || 0) + 1; c.tgrow[t.id] = (c.tgrow[t.id] || 0) + 1;
+    if (top.includes(t) && Math.random() < .35) news(`${t.name} contratou reforços e ficou mais forte.`);
+  });
+}
 const bidKey = () => `${C.season}-${C.club.id}`;
 const bids = () => { if (C.bidsKey !== bidKey()) { C.bids = []; C.bidsKey = bidKey() } return C.bids };
 function newBid() {
@@ -85,6 +96,7 @@ finishRound = ur => {
   const m = C.results.find(r => r.round === round && mine(r));
   if (m) record(m);
   if (leagueEnded() && C.awardSeason !== C.season) leagueAward();
+  if (windowOpen()) aiSign();
   if (windowOpen() && Math.random() < .7) newBid();
   save(); render();
   if (m) popup("Placar final", scoreHTML());

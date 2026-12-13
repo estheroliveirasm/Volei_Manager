@@ -1,6 +1,8 @@
 /* ---------- versão 10: prêmios individuais e sala de troféus ---------- */
 NAV.splice(NAV.findIndex(n => n[0] === "cups") + 1, 0, ["trophy", "Troféus"]);
-ICONS.trophy = ICONS.cups;
+ICONS.trophy = ICONS.cups; ICONS.coach = ICONS.squad; ICONS.nat = ICONS.cups;
+NAV.splice(NAV.findIndex(n => n[0] === "sels") + 1, 0, ["nat", "Minha seleção"]);
+NAV.splice(1, 0, ["coach", "Treinadora"]);
 
 /* nota de desempenho usada nos prêmios: pontos + bloqueios e aces valem dobrado + destaques de jogo */
 const scoreOf = s => s.pts + 2 * s.blq + 2 * s.ace + 4 * (s.mvp || 0);
@@ -47,4 +49,49 @@ V.trophy = () => {
   <h3 style="margin-top:24px">Títulos</h3>${cards ? `<div class="cards">${cards}</div>` : '<p class="note">A sala está vazia por enquanto. Termine a fase de classificação em 1º, vença os playoffs, a Copa Brasil, o Mundial ou a VNL para encher as prateleiras.</p>'}
   <h3 style="margin-top:24px">Prêmios individuais da sua equipe</h3><p class="note">Melhor jogadora da liga e dos torneios, escolhida pelas estatísticas (pontos, bloqueios e aces) e pela campanha do time.</p>${mine ? `<div class="cards">${mine}</div>` : '<p class="note">Nenhuma atleta sua foi eleita a melhor ainda. Escale bem suas estrelas e jogue muitas partidas para que as estatísticas pesem.</p>'}
   ${others.length ? `<h3 style="margin-top:24px">Melhores de outras equipes</h3>${others.slice(0, 12).map(a => `<div class="result"><span>${esc(a.label)}</span><span>${esc(a.name)} (${esc(a.team)}) · ${esc(a.season)}</span></div>`).join("")}` : ""}`;
+};
+
+/* aba da treinadora: perfil, campanha, comissão e histórico */
+V.coach = () => {
+  const c = C, t = c.trainer, r = c.rec || { j: 0, v: 0, d: 0, sp: 0, sc: 0 }, pct = r.j ? Math.round(r.v / r.j * 100) : 0;
+  const titles = (c.titles || []).filter(x => !/Fase de classificação/.test(x)).length;
+  const tile = (l, v, cls = "") => `<div class="stat ${cls}"><small>${l}</small><strong>${v}</strong></div>`;
+  const fx = STAFF.filter(([k]) => k !== "olh" && c.staff[k]).map(([k, n]) => `<div class="result"><span>${n} · nível ${c.staff[k]}</span><span>${STAFF_FX[k]}</span></div>`).join("");
+  return `<h3>Treinadora</h3>
+  <div class="coach"><img src="${avatarSrc(t.avatar)}" alt=""><div><h4>${esc(t.name)}</h4><p>${t.age} anos · ${esc(t.nationality || "—")} · reputação ${c.rep} (${repName(c.rep)})</p>
+  <p>Cargo atual: <b>${c.club.sel ? "técnica da seleção " : "técnica do "}${esc(c.club.name)}</b> · ${esc(c.club.tier)}${c.club.sel ? ". Você só deixa a seleção se for demitida." : ""}</p>${c.nat ? `<p>Também: <b>técnica da seleção ${esc(findClub(c.nat.id).name)}</b> · confiança da federação ${c.nat.conf}%</p>` : ""}</div></div>
+  <div class="stats fin-stats">${tile("Reputação", c.rep)}${tile("Diretoria", c.conf + "%", c.conf <= 35 ? "warn" : "")}${tile("Temporada", `${c.seasonNo} de ${MAX_SEASONS}`)}${tile("Títulos", titles)}${tile("Prêmios", (c.awards || []).filter(a => a.me).length)}</div>
+  <h3 style="margin-top:24px">Campanha nas ligas</h3>
+  <div class="stats fin-stats">${tile("Jogos", r.j)}${tile("Vitórias", r.v)}${tile("Derrotas", r.d)}${tile("Aproveitamento", pct + "%")}${tile("Sets", `${r.sp}-${r.sc}`)}</div>
+  <p class="note">A campanha conta as partidas de liga disputadas a partir desta versão.</p>
+  <h3 style="margin-top:24px">Comissão técnica</h3>
+  <p class="note">Bônus total no jogo: <b>+${staffPower(c).toFixed(1)}</b> de força do time. Melhore a comissão na aba Comissão.</p>${fx || '<p class="note">Nenhum profissional contratado ainda.</p>'}
+  ${hist()}`;
+};
+
+/* seleção ao mesmo tempo que o clube: a VNL é jogada todo ano; só sai se a federação demitir */
+function natReview(v) {
+  const n = C.nat; if (!n || n.id !== v.sel) return;
+  const nome = sels.find(x => x.id === n.id).nome, res = v.champ.vnl ? "campeã" : v.vice?.vnl ? "vice-campeã" : v.made ? "eliminada nas finais" : "eliminada na fase de classificação";
+  n.conf = clamp(n.conf + (v.champ.vnl ? 25 : v.vice?.vnl ? 15 : v.made ? 2 : (sels.find(x => x.id === n.id).rating >= 78 ? -22 : -10)), 0, 100); (n.log ??= []).unshift(`${C.season}: ${res}`);
+  news(`VNL: ${nome} ${res}. Confiança da federação: ${n.conf}%.`);
+  if (n.conf <= 15) { news(`A federação demitiu você da seleção ${nome}.`); C.rep = Math.max(0, C.rep - 4); (C.natHist ??= []).unshift(`${C.season}: demitida da seleção ${nome}`); C.nat = null }
+}
+function autoVnl() {
+  const v = cups().vnl; let g = 0;
+  while (v && !v.champ && g++ < 12) {
+    const ros = roster(sels.find(x => x.id === v.sel)), need = Math.min(12, ros.length - v.out.length);
+    if (v.called.length < need) ros.filter(p => !v.out.includes(p.name) && !v.called.includes(p.name)).sort((a, b) => b.r - a.r).slice(0, need - v.called.length).forEach(p => v.called.push(p.name));
+    if (v.called.length > 14) v.called.length = 14;
+    stepVnl();
+  }
+}
+V.nat = () => {
+  const n = C.nat; if (!n) return '<p class="note">Você não comanda nenhuma seleção agora. Convites chegam com reputação 70 ou mais, na aba Torneios, quando a fase de classificação do clube termina.</p>';
+  const s = sels.find(x => x.id === n.id), v = cups().vnl, called = new Set(v?.called || []);
+  const rows = roster(s).sort((a, b) => b.r - a.r).map(p => `<tr><td>${esc(p.name)}${called.has(p.name) ? '<span class="tag starter">convocada</span>' : ""}${v?.out.includes(p.name) ? '<span class="tag">lesionada</span>' : ""}</td><td>${p.pos}</td><td class="n">${p.r}</td></tr>`).join("");
+  return `<h3>${esc(s.nome)}</h3><p class="note">Você comanda a seleção ao mesmo tempo que o ${esc(C.club.name)}. A VNL é disputada ao fim de cada fase de classificação do clube (aba Torneios). Você só deixa a seleção se a federação demitir você.</p>
+  <div class="stats fin-stats"><div class="stat"><small>Força</small><strong>${s.rating}</strong></div><div class="stat${n.conf <= 35 ? " warn" : ""}"><small>Confiança da federação</small><strong>${n.conf}%</strong></div><div class="stat"><small>Desde</small><strong>${esc(n.since)}</strong></div></div>
+  <h3 style="margin-top:24px">Campanhas na VNL</h3>${n.log?.length ? n.log.map(l => `<div class="result"><span>${esc(l)}</span></div>`).join("") : '<p class="note">Nenhuma VNL disputada ainda.</p>'}
+  <h3 style="margin-top:24px">Elenco da seleção</h3><div class="table-wrap"><table><thead><tr><th>Atleta</th><th>Posição</th><th class="n">Nota</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 };

@@ -2,10 +2,12 @@
 const CUP_NAMES = { copa: "Copa Brasil", po: "Playoffs", mun: "Mundial de Clubes", vnl: "VNL" };
 NAV.splice(NAV.findIndex(n => n[0] === "table") + 1, 0, ["cups", "Torneios"]);
 const cups = () => (C.cups ??= {});
-const power = (t, q) => t.me ? S() + FM[C.formation] : t.vnl ? vnlPower(q) : t.s;
+// na VNL as diferenças entre seleções são comprimidas e cada jogo tem uma oscilação de forma: o favorito não ganha sempre
+const flat = x => 79 + (x - 79) * .65, form = () => (Math.random() - .5) * 3;
+const power = (t, q) => t.me ? S() + FM[C.formation] : t.vnl ? flat(vnlPower(q)) + form() : t.vnl === false ? flat(t.s) + form() : t.s;
 const leagueEnded = () => C.round >= C.sched.length;
 const tableTeams = () => standings().map(x => ({ n: x.c.name, s: x.i ? x.c.str : 0, me: !x.i }));
-const brazil = () => clubs.filter(k => k.tier.endsWith("A") && k.id !== C.club.id).map(k => ({ n: k.name, s: 77 + [...k.id].reduce((t, ch) => t + ch.charCodeAt(0), 0) % 9 })).sort((a, b) => b.s - a.s);
+const brazil = () => clubs.filter(k => k.tier.endsWith("A") && k.id !== C.club.id).map(k => ({ n: k.name, s: 77 + [...k.id].reduce((t, ch) => t + ch.charCodeAt(0), 0) % 9 + (C.tgrow?.[k.id] || 0) })).sort((a, b) => b.s - a.s);
 const champOfSeason = () => { const { po, copa } = cups(); return po?.champ?.me || copa?.champ?.me };
 const munOk = () => !C.club.sel && C.club.tier.endsWith("A") && champOfSeason();
 
@@ -14,6 +16,7 @@ function createCup(key) {
   if (key === "po") teams = tableTeams().slice(0, 8);
   if (key === "copa") teams = (!C.club.sel && C.club.tier.endsWith("A") ? tableTeams() : brazil()).slice(0, 8);
   if (key === "mun") teams = [{ n: C.club.name, me: true }, { n: "Conegliano", s: 85 }, { n: "VakıfBank", s: 83 }, { n: "Scandicci", s: 82 }, { n: "Fenerbahçe", s: 81 }, { n: "Milano", s: 80 }, { n: "Eczacıbaşı", s: 80 }, { n: brazil()[0].n, s: 79 }];
+  if (key === "mun") teams.forEach(t => { if (t.s) t.s += Math.min(6, Math.floor(C.seasonNo / 2)) });
   cups()[key] = { teams, alive: teams.map((_, i) => i), log: [], groups: key === "mun", best: key === "po" && !C.club.sel ? 2 : 1 };
 }
 function play(cup, a, b, phase, best = 1) {
@@ -60,18 +63,20 @@ function crown(key, k, champ, vice) {
 const rate = (sel, name) => sel.rating - 8 + Math.floor(rng([...name].reduce((t, ch) => (t * 31 + ch.charCodeAt(0)) | 0, 1))() * 15);
 const roster = sel => POSN.flatMap(pos => (sel[pos] || []).map(name => ({ name, pos, r: rate(sel, name) })));
 function vnlPower() {
-  const v = cups().vnl, sel = sels.find(x => x.id === v.sel), top = roster(sel).filter(p => v.called.includes(p.name)).map(p => p.r).sort((a, b) => b - a).slice(0, 7);
-  return top.reduce((a, b) => a + b, 0) / (top.length || 1) - 2 + C.staff.anal * .7;
+  // força = nota da seleção + (qualidade das convocadas em relação às melhores disponíveis) + bônus da comissão; elencos com mais nomes listados não ganham vantagem
+  const v = cups().vnl, sel = sels.find(x => x.id === v.sel), ros = roster(sel).filter(p => !v.out.includes(p.name));
+  const avg7 = a => a.map(p => p.r).sort((x, y) => y - x).slice(0, 7).reduce((t, x) => t + x, 0) / Math.max(1, Math.min(7, a.length));
+  return sel.rating - 2 + (avg7(ros.filter(p => v.called.includes(p.name))) - avg7(ros)) + staffPower(C);
 }
 function startVnl(id) {
-  const teams = sels.map(x => ({ n: x.nome, s: x.rating, id: x.id, me: false, vnl: x.id === id }));
+  const teams = sels.map(x => ({ n: x.nome, s: x.rating + Math.round(C.tgrow?.[x.id] || 0), id: x.id, me: false, vnl: x.id === id }));
   cups().vnl = { sel: id, teams, log: [], res: [], week: 0, out: [], called: roster(sels.find(x => x.id === id)).sort((a, b) => b.r - a.r).slice(0, 14).map(p => p.name) };
 }
 function stepVnl() {
   const v = cups().vnl;
   if (v.champ) return;
   if (v.week >= 3) {
-    if (!v.alive) v.alive = standings(v.teams, v.res).slice(0, 8).map(x => x.i);
+    if (!v.alive) { v.alive = standings(v.teams, v.res).slice(0, 8).map(x => x.i); v.made = v.alive.includes(v.teams.findIndex(t => t.vnl)) }
     stepCup("vnl"); if (v.champ) awards(v); return;
   }
   const need = Math.min(12, roster(sels.find(x => x.id === v.sel)).length - v.out.length);
@@ -87,6 +92,7 @@ function awards(v) {
   const pool = [v.champ, v.vice].flatMap(t => roster(sels.find(x => x.id === t.id)).map(p => ({ ...p, team: t.n, score: p.r + Math.random() * 8 }))).sort((a, b) => b.score - a.score);
   v.awards = [["MVP", pool[0]], ...POSN.map(pos => [`Melhor ${pos.toLowerCase()}`, pool.find(p => p.pos === pos)])].filter(x => x[1]).map(([t, p]) => `${t}: ${p.name} (${p.team})`);
   if (v.champ.vnl || v.vice?.vnl) { const full = cupPrize("vnl"); v.prize = v.champ.vnl ? full : Math.round(full * .35 / 1000) * 1000; C.budget += v.prize; news(`VNL: bônus de ${money(v.prize)} pago pela federação.`) }
+  natReview(v);
   if (v.champ.vnl) { C.rep = Math.min(100, C.rep + 8); (C.titles ??= []).push(`${C.season}: VNL`) }
 }
 
@@ -99,15 +105,15 @@ function cupCard(key, title, ready, why) {
   return `<div class="card cup"><h4>${title}</h4>${body}</div>`;
 }
 function vnlCard() {
-  const v = cups().vnl;
+  let v = cups().vnl; if (!v && C.nat && leagueEnded()) { startVnl(C.nat.id); v = cups().vnl }
   if (!leagueEnded()) return `<div class="card cup"><h4>VNL</h4><p class="note">A convocação abre quando a fase de classificação do clube terminar.</p></div>`;
   if (!v) {
     const inv = C.rep >= 80 ? sels.find(x => x.nome === "Brasil") : sels[[...(C.id + C.season)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % sels.length];
-    return `<div class="card cup"><h4>VNL</h4>${C.rep < 70 ? `<p class="note">Nenhuma seleção chamou você. Os convites chegam com reputação 70 ou mais (a sua é ${C.rep}).</p>` : `<p>📩 A seleção de <b>${esc(inv.nome)}</b> convidou você para a VNL.</p>${btn("vnl:" + inv.id, "Aceitar convite")}`}</div>`;
+    return `<div class="card cup"><h4>VNL</h4>${C.rep < 70 ? `<p class="note">Nenhuma seleção chamou você. Os convites chegam com reputação 70 ou mais (a sua é ${C.rep}).</p>` : `<p>📩 A seleção de <b>${esc(inv.nome)}</b> convidou você para a VNL.</p>${`<p class="note">Você continua no ${esc(C.club.name)} e a seleção disputa a VNL todo ano, junto com a sua carreira no clube. Você só deixa a seleção se a federação demitir você (campanhas ruins na VNL derrubam a confiança).</p>` + btn("natyes:" + inv.id, "Aceitar a seleção")}`}</div>`;
   }
-  const tb = standings(v.teams, v.res).map(x => ({ ...x, i: x.c.vnl ? 0 : 1 }));
+  const tb = standings(v.teams, v.res).map(x => ({ ...x, c: { ...x.c, name: x.c.n }, i: x.c.vnl ? 0 : 1 }));
   const list = v.week < 3 ? `<p>Convocadas para a semana ${v.week + 1}: <b>${v.called.length}</b> (de 12 a 14)</p><div class="calls">${roster(sels.find(x => x.id === v.sel)).map(p => `<button class="train-btn${v.called.includes(p.name) ? " on" : ""}" aria-pressed="${v.called.includes(p.name)}" data-cup="call:${esc(p.name)}"${v.out.includes(p.name) ? " disabled" : ""}>${esc(p.name)} (${p.pos}, ${p.r})</button>`).join("")}</div>` : "";
-  return `<div class="card cup"><h4>VNL</h4>${v.champ ? `<p><b>Campeã: ${esc(v.champ.n)}</b></p>${v.awards.map(a => `<p>${esc(a)}</p>`).join("")}` : list + btn("vnlstep", v.week < 3 ? `Jogar semana ${v.week + 1}` : "Jogar fase final")}${cupExtra(v)}${games(v)}${v.week ? table(tb) : ""}</div>`;
+  return `<div class="card cup"><h4>VNL${C.nat ? " · você é a técnica da seleção" : ""}</h4>${v.champ ? `<p><b>Campeã: ${esc(v.champ.n)}</b></p>${v.awards.map(a => `<p>${esc(a)}</p>`).join("")}` : list + btn("vnlstep", v.week < 3 ? `Jogar semana ${v.week + 1}` : "Jogar fase final")}${cupExtra(v)}${games(v)}${v.week ? table(tb) : ""}</div>`;
 }
 V.cups = () => {
   const sel = C.club.sel, half = C.round >= C.sched.length / 2;
@@ -118,6 +124,7 @@ V.cups = () => {
 $("#dash").addEventListener("click", e => {
   const b = e.target.closest("[data-cup]"); if (!b) return;
   const [act, arg] = b.dataset.cup.split(":"), before = cups()[arg]?.log.length || 0;
+  if (act === "natyes") { const x = sels.find(s => s.id === arg); if (x && confirm(`Aceitar também a seleção ${x.nome}? Você continua no ${C.club.name} e só deixa a seleção se for demitida.`)) { C.nat = { id: arg, conf: 60, since: C.season, log: [] }; startVnl(arg); news(`Você aceitou comandar a seleção ${x.nome}, além do ${C.club.name}.`) } save(); render(); return }
   if (act === "new") createCup(arg);
   else if (act === "step") stepCup(arg);
   else if (act === "all") while (!cups()[arg].champ) stepCup(arg);
@@ -128,6 +135,7 @@ $("#dash").addEventListener("click", e => {
   if (act === "step" || act === "all") { const k = cups()[arg], mineNew = k.log.slice(before).filter(g => g.me); popup(CUP_NAMES[arg], (k.champ ? `<p><b>Campeão: ${esc(k.champ.n)}</b></p>` + cupExtra(k) : "") + (games({ log: mineNew.length ? mineNew : k.log.slice(before) }))) }
 });
 function finishCups() {
+  if (C.nat && !C.club.sel && leagueEnded()) { if (!cups().vnl) startVnl(C.nat.id); autoVnl() }
   for (const key of ["copa", "po", "mun"]) {
     if (C.club.sel && key !== "po") continue;
     if (!cups()[key] && (key !== "mun" || munOk())) createCup(key);
