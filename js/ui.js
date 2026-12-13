@@ -1,6 +1,10 @@
 /* ---------- acabamento visual: ícones, escudos e selos de nota ---------- */
 const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+<<<<<<< HEAD
 const ICONS = { stats: "M4 20V11M10 20V4M16 20v-7M21 20H3", cal: "M4 5h16v15H4zM4 10h16M8 3v4M16 3v4", train: "M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12", home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10", lineup: "M4 4h16v16H4zM4 12h16M9 4v8", match: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 3c0 5 3 8 9 9M3 12c5-1 9 2 10 9M6 6c5 1 9 5 9 14", squad: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M16 4a4 4 0 010 7M18 14c3 1 4 3 4 7", table: "M4 6h16M4 12h16M4 18h16", cups: "M7 4h10v5a5 5 0 01-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 14v5M8 21h8", news: "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5", other: "M12 3l9 9-9 9-9-9z" };
+=======
+const ICONS = { home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10", lineup: "M4 4h16v16H4zM4 12h16M9 4v8", match: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 3c0 5 3 8 9 9M3 12c5-1 9 2 10 9M6 6c5 1 9 5 9 14", squad: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M16 4a4 4 0 010 7M18 14c3 1 4 3 4 7", table: "M4 6h16M4 12h16M4 18h16", cups: "M7 4h10v5a5 5 0 01-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 14v5M8 21h8", news: "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5", other: "M12 3l9 9-9 9-9-9z" };
+>>>>>>> d9ef5eae2d9b80b9f246d3ad94b8471fc000f852
 const crest = name => {
   const hue = 260 + [...name].reduce((t, ch) => t + ch.charCodeAt(0), 0) % 110;
   return `<span class="crest" style="--h:${hue}" aria-hidden="true">${esc(name.split(/\s+/).filter(w => w.length > 2).slice(-2).map(w => w[0]).join("") || name.slice(0, 2))}</span>`;
@@ -20,6 +24,7 @@ function decorate() {
 }
 const baseRender = render;
 render = () => { baseRender(); if (C) decorate() };
+<<<<<<< HEAD
 
 /* corrige nota acima do potencial, nomes repetidos e formação antiga (inclusive em carreiras salvas) */
 function tidy() {
@@ -34,3 +39,5 @@ function tidy() {
 }
 const tidyRender = render;
 render = () => { if (C) tidy(); tidyRender() };
+=======
+>>>>>>> d9ef5eae2d9b80b9f246d3ad94b8471fc000f852
