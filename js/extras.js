@@ -1,5 +1,6 @@
 /* ---------- aviso de placar, cansaço, treino, início e notícias ---------- */
 function popup(title, html) {
+  if (SKIP) return;
   const d = $("#resultDialog");
   d.innerHTML = `<button class="icon-close" data-x aria-label="Fechar">×</button><h3>${title}</h3>${html}`;
   if (!d.open) d.showModal();

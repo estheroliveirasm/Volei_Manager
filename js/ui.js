@@ -33,4 +33,4 @@ function tidy() {
   if (c.formation === "6-2") c.formation = "6-0";
 }
 const tidyRender = render;
-render = () => { if (C) tidy(); tidyRender() };
+render = () => { if (SKIP) return; if (C) tidy(); tidyRender() };

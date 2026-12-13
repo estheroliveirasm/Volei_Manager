@@ -13,8 +13,8 @@ const LAST = "Silva Souza Costa Lima Rocha Alves Moreira Duarte Ribeiro Barros T
 const REG = [["Norte", 20000, 0], ["Centro-Oeste", 25000, 2], ["Nordeste", 30000, 4], ["Sul", 35000, 6], ["Sudeste", 45000, 8]];
 const WEEKLY = [["w30", "Vença a partida por 3 sets a 0."], ["win", "Vença a partida."], ["gap", "Vença ao menos um set com 8 pontos ou mais de diferença."]];
 const MONTHLY = [["m3", "Vença 3 das próximas 4 partidas."], ["sets", "Conquiste 10 sets ou mais nas próximas 4 partidas."]];
-const MAX_SEASONS = 15, MAX_YOUTH = 8;
-let clubs = [], players = [], sels = [], C = null, view = "home", M = null, selSlot = null, selP = null, selAvatar = AVATARS[0][0], selClub = null, toastTimer;
+const MAX_SEASONS = 15, MAX_YOUTH = 12, STAFF_COST = 6000, XSC_COST = 60000, XSC_MAX = 6, XSC_UPKEEP = 3000, TRAIN_COST = 8000, YTRAIN_COST = 4000;
+let clubs = [], players = [], sels = [], C = null, view = "home", M = null, selSlot = null, selP = null, selY = null, SKIP = false, sqF = { q: "", pos: "", role: "" }, selAvatar = AVATARS[0][0], selClub = null, toastTimer;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(n);
@@ -51,9 +51,14 @@ $("#careers").onclick = e => {
 
 /* ---------- atletas (todas as atletas fictícias são criadas pelo jogo) ---------- */
 function overall(p) { const w = W[p.pos], t = Object.values(w).reduce((a, b) => a + b); return Math.round(Object.entries(w).reduce((s, [k, v]) => s + p.at[k] * v, 0) / t) }
+// garante espaço para evoluir: quanto mais jovem, mais acima da nota fica o potencial
+function giveRoom(p, rnd) {
+  const a = p.age ?? 25, room = a < 22 ? 5 + rnd() * 10 : a < 26 ? 2 + rnd() * 6 : a < 30 ? rnd() * 3 : 0;
+  p.at.pot = Math.min(95, Math.max(p.at.pot, p.ovr + Math.round(room)));
+}
 function mk(r, base, pos, name, age, real, extra = 0) {
   const at = {}; for (const k in AT) at[k] = Math.max(30, Math.min(95, Math.round(base - 8 + r() * 18 + (W[pos][k] ? 7 : 0) + (k === "pot" ? extra : 0))));
-  const p = { name, pos, age, real, at, inj: 0 }; p.ovr = overall(p); return p;
+  const p = { name, pos, age, real, at, inj: 0 }; p.ovr = overall(p); if (age != null || real) giveRoom(p, r); return p;
 }
 const price = p => Math.round((Math.pow(Math.max(p.ovr - 50, 1), 2) * 700 + 20000 + Math.max(0, p.at.pot - 70) * 2000 + (p.age && p.age < 22 ? 30000 : 0)) / 1000) * 1000;
 const wageOf = p => Math.max(2000, Math.round(Math.pow(Math.max(p.ovr - 40, 0), 2) * 8 / 100) * 100);
@@ -95,11 +100,14 @@ function genFree(c, ex = []) {
 /* ---------- finanças ---------- */
 const payroll = c => c.club.sel ? 0 : c.squad.reduce((s, p) => s + (p.wage ?? wageOf(p)), 0);
 const youthCost = c => c.club.sel ? 0 : c.youth.length * 1500;
-const staffCost = c => Object.values(c.staff).reduce((a, b) => a + b, 0) * 10000;
+const staffCost = c => Object.values(c.staff).reduce((a, b) => a + b, 0) * STAFF_COST + (c.xscouts || 0) * XSC_UPKEEP;
 const isC = c => !c.club.sel && c.club.tier.endsWith("C");
 const income = c => (c.club.sel ? 150000 : (isA(c) ? 260000 : isC(c) ? 60000 : 90000) + c.rep * 1000) + c.mods.reduce((s, m) => s + m.inc, 0);
-const winBonus = c => isA(c) ? 12000 : isC(c) ? 3000 : 5000;
+const winBonus = c => isA(c) ? 30000 : isC(c) ? 8000 : 15000;
 const net = c => income(c) - payroll(c) - staffCost(c) - youthCost(c);
+// cota de patrocínio e TV paga no início de cada temporada
+const startCash = c => c.club.sel ? 200000 : Math.round(((isA(c) ? 300000 : isC(c) ? 60000 : 120000) + c.rep * 2000) / 1000) * 1000;
+const scoutCap = c => 1 + c.staff.olh + (c.xscouts || 0);
 
 /* ---------- temporada ---------- */
 function schedule(n) {
@@ -116,13 +124,14 @@ function setupSeason(c) {
   c.goals = { pos: Math.min(c.teams.length, rank), cash: c.budget }; c.chal = newChal(c);
 }
 function newCareer(trainer, club, mode) {
-  const id = "c" + Date.now(), c = { id, name: `${trainer.name} · ${club.name}`, trainer, club, mode, season: "2026/27", seasonNo: 1, squad: buildSquad(club), budget: 1200000, rep: 10, conf: 60, staff: { asst: 0, fis: 0, fisio: 0, anal: 0, lev: 0, olh: 0 }, formation: "5-1", tactic: "equilibrada", news: [], history: [], offers: [], promoted: false, relegated: false, loans: [], youth: [], scouts: [], yid: 1000, mods: [], expired: [], fired: null, over: false };
+  const id = "c" + Date.now(), c = { id, name: `${trainer.name} · ${club.name}`, trainer, club, mode, season: "2026/27", seasonNo: 1, squad: buildSquad(club), budget: 1200000, rep: 10, conf: 60, staff: { asst: 0, fis: 0, fisio: 0, anal: 0, lev: 0, olh: 0 }, formation: "5-1", tactic: "equilibrada", news: [], history: [], offers: [], promoted: false, relegated: false, loans: [], youth: [], scouts: [], xscouts: 0, awards: [], titles: [], yid: 1000, mods: [], expired: [], fired: null, over: false };
   setupSeason(c); return c;
 }
 // compatibilidade com carreiras salvas em versões anteriores
 function migrate(c) {
-  c.seasonNo ??= Math.max(1, (c.history?.length || 0) + 1); c.conf ??= 60; c.loans ??= []; c.youth ??= []; c.scouts ??= []; c.yid ??= 1000; c.mods ??= []; c.expired ??= []; c.fired ??= null; c.over ??= false; c.staff.olh ??= 0;
+  c.seasonNo ??= Math.max(1, (c.history?.length || 0) + 1); c.conf ??= 60; c.loans ??= []; c.youth ??= []; c.scouts ??= []; c.yid ??= 1000; c.mods ??= []; c.expired ??= []; c.fired ??= null; c.over ??= false; c.staff.olh ??= 0; c.xscouts ??= 0; c.awards ??= []; c.titles ??= [];
   c.squad.forEach(p => { p.wage ??= wageOf(p); p.ctr ??= 1 + (p.id % 3) });
+  if (!c.potFix) { c.squad.forEach(p => giveRoom(p, Math.random)); c.youth.forEach(p => giveRoom(p, Math.random)); c.potFix = 1 }
   c.free ??= genFree(c); c.event ??= null;
   if (!c.goals) { const mineS = S(c), rank = 1 + c.teams.slice(1).filter(t => t.str > mineS).length; c.goals = { pos: Math.min(c.teams.length, rank), cash: c.budget } }
   c.chal ??= newChal(c); return c;
@@ -212,7 +221,7 @@ function finishRound(ur) {
   c.results.push(...out);
   const line = m => ({ home: c.teams[m.h].name, away: c.teams[m.a].name, hs: m.hs, as: m.as, sets: m.sets });
   c.last = my ? { ...line(my), won, round: c.round + 1, others: out.filter(m => m !== my).map(line) } : null;
-  const bonus = won ? winBonus(c) : my ? winBonus(c) / 2 : 0, saldo = my && !won ? Math.max(0, net(c) + bonus) : net(c) + bonus; c.budget += saldo;
+  const bonus = won ? winBonus(c) : my ? winBonus(c) / 2 : 0, saldo = Math.max(0, net(c) + bonus); c.budget += saldo; if (my) c.lastSaldo = saldo;
   c.mods.forEach(m => m.left--); c.mods = c.mods.filter(m => m.left > 0);
   if (my) {
     const opp = my.h || my.a, d = S() - C.teams[opp].str;
@@ -248,7 +257,8 @@ function finishRound(ur) {
 function endSeason() {
   const c = C, tb = standings(), pos = tb.findIndex(x => !x.i) + 1, half = pos <= tb.length / 2, d = pos === 1 ? 15 : pos <= 3 ? 8 : half ? 3 : -4;
   c.rep = Math.max(0, Math.min(100, c.rep + d)); c.history.push({ season: c.season, club: c.club.name, tier: c.club.tier, pos, pts: tb[pos - 1].pts });
-  if (pos === 1) news(`${c.club.name} terminou a fase de classificação em 1º.`);
+  returnLoans(c);
+  if (pos === 1) { news(`${c.club.name} terminou a fase de classificação em 1º.`); (c.titles ??= []).push(`${c.season}: Fase de classificação · ${c.club.tier}`) }
   c.promoted = pos <= 2 && !c.club.sel && !isA(c); c.relegated = !c.club.sel && !isC(c) && pos > tb.length - 2;
   if (c.relegated) news(`${c.club.name} foi rebaixado para a Superliga ${isA(c) ? "B" : "C"}.`);
   // premiação e metas da diretoria
@@ -271,9 +281,8 @@ function nextSeason(id) {
     const lv = "CBA".indexOf(c.club.tier.slice(-1)), step = c.promoted ? 1 : c.relegated ? -1 : 0;
     if (step && !c.club.sel) { c.club = { ...c.club, tier: "Superliga " + "CBA"[lv + step] }; news(`${c.club.name} agora disputa a ${c.club.tier}.`) }
     c.squad.forEach(p => { if (p.age != null) p.age++; for (const k in p.at) { const y = (p.age ?? 25) < 24, o = (p.age ?? 25) >= 31; p.at[k] = Math.max(30, Math.min(95, p.at[k] + (y ? Math.random() * 3 | 0 : o ? -(Math.random() * 2 | 0) : 0))) } p.ovr = overall(p) });
-    // atletas emprestadas voltam mais experientes
-    c.loans.forEach(l => { l.p.age++; growY(l.p, 4); l.p.wage = wageOf(l.p); news(`${l.p.name} voltou do empréstimo no ${l.to} com nota ${l.p.ovr}.`) });
-    c.loans.forEach(l => c.squad.push({ ...l.p, id: nid(c) })); c.loans = [];
+    // as emprestadas voltam no fim da temporada; salvamentos antigos ainda podem ter atletas fora
+    c.loans.forEach(l => { l.p.ctr = Math.max(l.p.ctr ?? 1, 2); if (l.p.age != null) l.p.age++ }); returnLoans(c);
     // base: promessas evoluem; quem chega aos 20 anos sai
     c.youth.forEach(p => { p.age++; growY(p, 5) });
     c.youth = c.youth.filter(p => { if (p.age >= 20) { news(`${p.name} deixou a base ao completar ${p.age} anos.`); return false } return true });
@@ -287,7 +296,20 @@ function nextSeason(id) {
     }
     c.conf = Math.max(c.conf, 55);
   }
-  const y = +c.season.slice(0, 4) + 1; c.season = y + "/" + String(y + 1).slice(2); c.seasonNo++; c.offers = []; c.last = null; c.promoted = c.relegated = false; setupSeason(c); save(); view = "home"; selP = null; selSlot = null; render();
+  const y = +c.season.slice(0, 4) + 1; c.season = y + "/" + String(y + 1).slice(2); c.seasonNo++; c.offers = []; c.last = null; c.promoted = c.relegated = false; const sc = startCash(c); c.budget += sc; setupSeason(c); news(`Início de temporada: cota de patrocínio e TV de ${money(sc)}.`); save(); view = "home"; selP = null; selY = null; selSlot = null; render(); toast(`Nova temporada! Cota de patrocínio e TV: +${money(sc)}.`);
+}
+
+/* ---------- simular a temporada inteira ---------- */
+function skipSeason() {
+  const c = C; if (c.fired || c.round >= c.sched.length) return;
+  const left = c.sched.length - c.round, b0 = c.budget;
+  if (!confirm(`Simular as ${left} rodadas que faltam? Sua escalação atual é mantida (lesionadas são trocadas automaticamente). Você para no fim da fase de classificação, antes dos playoffs e torneios.`)) return;
+  M = null; SKIP = true;
+  try { let guard = 0; while (!C.fired && C.round < C.sched.length && guard++ < 200) finishRound(null) } finally { SKIP = false }
+  view = "home"; save(); render(); scrollTo(0, 0);
+  if (C.fired) return toast("Você foi demitida durante a simulação.");
+  const d = C.budget - b0;
+  popup("Temporada simulada", `<p>Fase de classificação encerrada em <b>${myPos()}º</b> lugar.</p><p>Caixa: <b>${money(C.budget)}</b> (${d >= 0 ? "+" : "-"}${money(Math.abs(d))} na simulação).</p><p class="note">Agora veja os Torneios (playoffs e Copa Brasil), a Sala de troféus e as Propostas.</p>`);
 }
 
 /* ---------- partida ao vivo ---------- */
@@ -337,8 +359,12 @@ function loan(id) {
   if (p.age == null || p.age > 23) return toast("Só atletas jovens (até 23 anos) podem ser emprestadas.");
   if (c.squad.length <= 16) return toast("Mantenha ao menos 16 atletas no elenco.");
   const to = clubs.filter(k => k.tier.endsWith("B") && k.id !== c.club.id)[Math.random() * 10 | 0]?.name || "clube parceiro";
-  if (!confirm(`Emprestar ${p.name} ao ${to} até o fim da temporada? Ela ganha minutos e volta mais experiente, e o salário fica por conta do outro clube.`)) return;
+  if (!confirm(`Emprestar ${p.name} ao ${to} até o fim da temporada? Ela ganha minutos, volta ao seu elenco quando a temporada terminar (mais experiente) e o salário fica por conta do outro clube.`)) return;
   c.squad = c.squad.filter(x => x.id !== id); c.loans.push({ p, to }); selP = null; autoLineup(c); news(`Empréstimo: ${p.name} foi para o ${to}.`); save(); render();
+}
+function returnLoans(c) {
+  c.loans.forEach(l => { growY(l.p, 4); l.p.wage = wageOf(l.p); c.squad.push({ ...l.p, id: nid(c) }); news(`${l.p.name} voltou do empréstimo no ${l.to} com nota ${l.p.ovr}.`) });
+  c.loans = [];
 }
 function sell(id) {
   if (C.club.sel) return toast("Seleções não vendem atletas.");
@@ -348,10 +374,17 @@ function sell(id) {
 }
 function scout(reg) {
   const c = C, [n, cost] = REG[reg];
-  if (c.scouts.length >= 1 + c.staff.olh) return toast("Todos os olheiros estão em missão. Contrate mais níveis na Comissão.");
+  if (c.scouts.length >= scoutCap(c)) return toast("Todos os olheiros estão em missão. Contrate olheiros extras ou mais níveis do chefe de olheiros.");
   if (c.youth.length + c.scouts.length >= MAX_YOUTH) return toast("A base está cheia. Promova, venda ou dispense alguém.");
   if (c.budget < cost) return toast("Caixa insuficiente.");
   c.budget -= cost; c.scouts.push({ reg, left: Math.max(1, 3 - c.staff.olh) }); news(`Olheiros enviados ao ${n} (${money(cost)}).`); save(); render();
+}
+function buyScout() {
+  const c = C, n = c.xscouts || 0;
+  if (n >= XSC_MAX) return toast(`Você já tem o máximo de ${XSC_MAX} olheiros extras.`);
+  if (c.budget < XSC_COST) return toast("Caixa insuficiente.");
+  if (!confirm(`Contratar um olheiro extra por ${money(XSC_COST)}? Ele custa ${money(XSC_UPKEEP)} por rodada e libera mais uma missão ao mesmo tempo.`)) return;
+  c.budget -= XSC_COST; c.xscouts = n + 1; news(`Olheiro extra contratado (${money(XSC_COST)}). Agora são ${scoutCap(c)} missões simultâneas.`); save(); render();
 }
 function youthAct(kind, id) {
   const c = C, i = c.youth.findIndex(p => p.id === id), p = c.youth[i];
@@ -364,6 +397,32 @@ function youthAct(kind, id) {
   save(); render();
 }
 
+/* ---------- treino individual, da base e em grupo ---------- */
+const tKey = () => `${C.season}-${C.round}`;
+const canTrain = p => !p.inj && p.trained !== tKey() && p.ovr < p.at.pot && Object.keys(W[p.pos]).some(k => p.at[k] < 95);
+// o treino foca nos atributos que mais pesam na posição; a base evolui mais rápido (+3) que o elenco (+2)
+function applyTrain(p, gain = 2) {
+  const w = W[p.pos], keys = Object.keys(w).filter(k => p.at[k] < 95), tot = keys.reduce((t, k) => t + w[k], 0);
+  let r = Math.random() * tot, k = keys[0]; for (const x of keys) { if (r < w[x]) { k = x; break } r -= w[x] }
+  p.at[k] = Math.min(95, p.at[k] + gain); p.ovr = overall(p); p.trained = tKey(); return k;
+}
+function trainYouth(id) {
+  const c = C, p = c.youth.find(x => x.id === id); if (!p) return;
+  if (p.trained === tKey()) return toast("Ela já treinou nesta rodada.");
+  if (!canTrain(p)) return toast("Ela já atingiu o potencial.");
+  if (c.budget < YTRAIN_COST) return toast("Caixa insuficiente.");
+  const k = applyTrain(p, 3); c.budget -= YTRAIN_COST; save(); render(); toast(`${p.name} evoluiu em ${AT[k].toLowerCase()}.`);
+}
+function trainAll(kind) {
+  const c = C, youth = kind === "youth", cost = youth ? YTRAIN_COST : TRAIN_COST;
+  const pool = (youth ? c.youth : c.squad).filter(canTrain).sort((a, b) => (b.at.pot - b.ovr) - (a.at.pot - a.ovr));
+  if (!pool.length) return toast(youth ? "Ninguém na base pode treinar agora." : "Ninguém pode treinar agora (já treinaram, estão lesionadas ou no potencial máximo).");
+  const n = Math.min(pool.length, Math.floor(c.budget / cost)); if (!n) return toast("Caixa insuficiente.");
+  if (!confirm(`Treinar ${n} atleta${n > 1 ? "s" : ""}${n < pool.length ? ` (o caixa só cobre ${n} de ${pool.length})` : ""} por ${money(n * cost)}?`)) return;
+  const up = pool.slice(0, n).filter(p => { const o = p.ovr; applyTrain(p, youth ? 3 : 2); return p.ovr > o }).length;
+  c.budget -= n * cost; news(`Treino ${youth ? "da base" : "coletivo"}: ${n} atleta${n > 1 ? "s" : ""} treinaram por ${money(n * cost)}, ${up} subiram de nota.`); save(); render(); toast(`${n} atleta${n > 1 ? "s" : ""} treinaram.`);
+}
+
 /* ---------- telas ---------- */
 const show = v => { $("#landing").hidden = v !== "landing"; $("#dash").hidden = v !== "dash"; $("#newCareerTop").hidden = v !== "dash" };
 function scoreHTML() {
@@ -373,6 +432,7 @@ function scoreHTML() {
   return `<section class="score ${won ? "win" : "loss"}" aria-label="Resultado da última partida"><h3>Última partida: ${won ? "vitória" : "derrota"} <small>rodada ${my.round + 1}</small></h3>
   <div class="score-line">${side(my.h)}<b>${my.hs} x ${my.as}</b>${side(my.a)}</div>
   <div class="score-sets">${my.sets.map((x, i) => `<div><small>${i + 1}º set</small><strong>${x[0]}-${x[1]}</strong></div>`).join("")}</div>
+  ${C.lastSaldo != null ? `<p class="note">Saldo da rodada: <b>${money(C.lastSaldo)}</b></p>` : ""}
   ${others.length ? `<details><summary>Outros jogos da rodada</summary>${others.map(o => `<p>${esc(C.teams[o.h].name)} <b>${o.hs} x ${o.as}</b> ${esc(C.teams[o.a].name)}</p>`).join("")}</details>` : ""}</section>`;
 }
 function render() {
@@ -384,6 +444,7 @@ function render() {
   <div class="content"><div class="dash-head"><div class="dash-id"><h2>${esc(c.club.name)}</h2><p>${esc(c.club.tier)} · ${c.season} · temporada ${c.seasonNo} de ${MAX_SEASONS} · ${end ? "temporada encerrada" : `rodada ${c.round + 1} de ${c.sched.length}`}</p></div>
   <div class="stats"><div class="stat"><small>Posição</small><strong>${pos}º</strong></div><div class="stat"><small>Reputação</small><strong>${c.rep}</strong></div><div class="stat${c.conf <= 35 ? " warn" : ""}"><small>Diretoria</small><strong>${c.conf}%</strong></div><div class="stat"><small>Caixa</small><strong>${money(c.budget)}</strong></div></div></div>
   ${view === "home" ? scoreHTML() : ""}<section class="panel">${V[view]()}</section></div></div>`;
+  if (view === "squad") applySqF();
 }
 function firedHTML() {
   const c = C, f = c.fired;
@@ -391,6 +452,13 @@ function firedHTML() {
   ${c.over ? `<p class="note">Era a sua última temporada do ciclo de ${MAX_SEASONS}. A carreira termina aqui.</p><button class="primary-button" data-act="exit">Voltar ao início</button>` : `<h3>Propostas para recomeçar</h3><p class="note">Clubes menores se interessam por você. Com reputação 60 ou mais, clubes da Superliga A também ligam. Aceitar uma proposta inicia a próxima temporada no novo clube, com a diretoria em 60% de confiança.</p>${c.offers.map(id => { const x = findClub(id); return `<div class="offer"><div><b>${esc(x.name)}</b><small>${esc(x.tier)} · ${esc(x.city)}</small></div><button class="primary-button" data-offer="${id}">Aceitar</button></div>` }).join("")}<div class="offer"><div><b>Encerrar esta carreira</b><small>Volte ao início e comece uma nova.</small></div><button class="ghost-button" data-act="exit">Sair</button></div>`}${hist()}`;
 }
 const res = m => { const T = C.teams, my = mine(m), won = my && (m.h ? m.as : m.hs) === 3; return `<div class="result ${my ? "mine " + (won ? "win" : "loss") : ""}"><span>${esc(T[m.h].name)} <b>${m.hs} x ${m.as}</b> ${esc(T[m.a].name)}</span><span>${m.sets.map(s => s.join("-")).join(" · ")}</span></div>` };
+const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function applySqF() {
+  const rows = [...document.querySelectorAll("#dash tr[data-n]")]; if (!rows.length) return;
+  const q = norm(sqF.q.trim()); let n = 0;
+  rows.forEach(r => { const d = r.dataset, ok = (!q || d.n.includes(q)) && (!sqF.pos || d.pos === sqF.pos) && (!sqF.role || (sqF.role === "t" || sqF.role === "r" ? d.role === sqF.role : d[sqF.role] === "1")); r.hidden = !ok; if (ok) n++ });
+  const el = $("#sqCount"); if (el) el.textContent = n === rows.length ? `${n} atletas` : `${n} de ${rows.length} atletas`;
+}
 const SIG = { Levantadora: "LEV", Oposta: "OPO", Ponteira: "PON", Central: "CEN", "Líbero": "LÍB" };
 function courtHTML() {
   const sl = i => { const p = pl(C.lineup[i]), out = p.pos !== EXP[i]; return `<button class="slot${selSlot === i ? " sel" : ""}${out ? " warn" : ""}" data-slot="${i}" aria-pressed="${selSlot === i}"><i>${p.ovr}</i><b>${esc(p.name)}</b><small>${SLOTN[i]} ${EXP[i]}</small>${out ? `<em>é ${p.pos}</em>` : ""}${p.inj ? "<em>lesionada</em>" : ""}</button>` };
@@ -406,7 +474,7 @@ const V = {
   home() {
     const c = C; if (c.round >= c.sched.length) return endBox() + table(standings());
     const m = c.sched[c.round].find(mine), last = c.results.filter(mine).slice(-3), w = c.chal.w, mo = c.chal.m;
-    const card = m ? `<div class="team"><b>${esc(c.teams[m[0]].name)}</b><small>Força ${str(m[0]).toFixed(1)}</small></div><div class="vs">x</div><div class="team"><b>${esc(c.teams[m[1]].name)}</b><small>Força ${str(m[1]).toFixed(1)}</small></div><div class="match-foot"><button class="primary-button" data-view="match">Ir para a partida</button><button class="ghost-button" data-act="quick">Simular rodada</button></div>` : `<div class="team"><b>Rodada de folga</b></div><div class="match-foot"><button class="primary-button" data-act="quick">Avançar rodada</button></div>`;
+    const card = m ? `<div class="team"><b>${esc(c.teams[m[0]].name)}</b><small>Força ${str(m[0]).toFixed(1)}</small></div><div class="vs">x</div><div class="team"><b>${esc(c.teams[m[1]].name)}</b><small>Força ${str(m[1]).toFixed(1)}</small></div><div class="match-foot"><button class="primary-button" data-view="match">Ir para a partida</button><button class="ghost-button" data-act="quick">Simular rodada</button><button class="ghost-button" data-act="skipseason">Simular temporada</button></div>` : `<div class="team"><b>Rodada de folga</b></div><div class="match-foot"><button class="primary-button" data-act="quick">Avançar rodada</button><button class="ghost-button" data-act="skipseason">Simular temporada</button></div>`;
     const ev = c.event ? (p => p ? `<div class="event"><div><b>Proposta fora de hora</b><small>${esc(c.event.from)} oferece ${money(c.event.value)} por ${esc(p.name)} (nota ${p.ovr}). A oferta vale por mais ${Math.max(0, 2 - (c.round - c.event.round))} rodada(s).</small></div><button class="primary-button" data-act="bid-yes">Aceitar</button><button class="ghost-button" data-act="bid-no">Recusar</button></div>` : "")(pl(c.event.pid)) : "";
     const alert = c.conf <= 35 ? `<div class="event alert"><div><b>Diretoria insatisfeita</b><small>Se a confiança chegar a 15% depois da rodada 6, você será demitida. Vença partidas e cuide do caixa.</small></div></div>` : "";
     const mods = c.mods.map(x => `<span class="tag ${x.inc < 0 ? "neg" : "pos"}">${esc(x.label)} (${x.left} rodadas)</span>`).join("");
@@ -417,15 +485,22 @@ const V = {
   },
   lineup() { return `<h3>Escalação</h3><p class="note">Clique em uma posição e depois em uma atleta do banco (ou em outra posição para trocar). Cartão amarelo indica atleta fora da posição natural (-5 de força).</p>${ctl()}${courtHTML()}<div class="controls"><button class="ghost-button" data-act="auto">Escalar automático</button></div>${benchHTML()}` },
   squad() {
-    const sel = C.club.sel;
-    const rows = [...C.squad].sort((a, b) => POSN.indexOf(a.pos) - POSN.indexOf(b.pos) || b.ovr - a.ovr).map(p => `<tr data-p="${p.id}"><td>${esc(p.name)}${p.inj ? '<span class="tag">lesionada</span>' : ""}</td><td>${p.pos}</td><td class="n">${p.age ?? "—"}</td><td><span class="bar"><i style="width:${p.ovr}%"></i></span>${p.ovr}</td><td class="n"><b>${p.at.pot}</b></td>${sel ? "" : `<td>${money(p.wage ?? wageOf(p))}</td><td>${p.ctr} temp.${p.ctr <= 1 ? '<span class="tag neg">vence</span>' : ""}</td>`}<td class="acts">${sel ? "" : `<button class="train-btn" data-renew="${p.id}"${p.ctr >= 3 ? " disabled" : ""}>Renovar</button>${p.age != null && p.age <= 23 ? `<button class="train-btn" data-loan="${p.id}">Emprestar</button>` : ""}`}<button class="train-btn" data-sell="${p.id}">Vender</button></td></tr>`).join("");
+    const sel = C.club.sel, on = new Map(C.lineup.map((id, i) => [id, i])), f = sqF;
+    const PLUR = { Levantadora: "Levantadoras", Oposta: "Opostas", Ponteira: "Ponteiras", Central: "Centrais", "Líbero": "Líberos" };
+    const opt = (v, l, cur) => `<option value="${v}"${cur === v ? " selected" : ""}>${l}</option>`;
+    const roles = [["", "Todas"], ["t", "Titulares"], ["r", "Reservas"], ["young", "Jovens (até 23)"], ["inj", "Lesionadas"], ...(sel ? [] : [["exp", "Contrato vencendo"]])];
+    const bar = `<div class="controls filters"><input type="search" data-sqf="q" placeholder="Buscar atleta" aria-label="Buscar atleta" value="${esc(f.q)}"><select data-sqf="pos" aria-label="Posição">${opt("", "Todas as posições", f.pos)}${POSN.map(x => opt(x, PLUR[x], f.pos)).join("")}</select><select data-sqf="role" aria-label="Situação">${roles.map(([v, l]) => opt(v, l, f.role)).join("")}</select><button class="ghost-button" data-sqclear>Limpar filtros</button><span class="note" id="sqCount"></span></div>`;
+    const rows = [...C.squad].sort((a, b) => POSN.indexOf(a.pos) - POSN.indexOf(b.pos) || b.ovr - a.ovr).map(p => {
+      const li = on.get(p.id), st = li != null;
+      return `<tr data-p="${p.id}" class="${st ? "starter" : ""}" data-n="${esc(norm(p.name))}" data-pos="${p.pos}" data-role="${st ? "t" : "r"}" data-exp="${!sel && p.ctr <= 1 ? 1 : 0}" data-young="${p.age != null && p.age <= 23 ? 1 : 0}" data-inj="${p.inj ? 1 : 0}"><td>${esc(p.name)}${st ? `<span class="tag starter" title="Titular na posição ${SLOTN[li]}">Titular · ${SLOTN[li]}</span>` : ""}${p.inj ? '<span class="tag">lesionada</span>' : ""}</td><td>${p.pos}</td><td class="n">${p.age ?? "—"}</td><td><span class="bar"><i style="width:${p.ovr}%"></i></span>${p.ovr}</td><td class="n"><b>${p.at.pot}</b></td>${sel ? "" : `<td>${money(p.wage ?? wageOf(p))}</td><td>${p.ctr} temp.${p.ctr <= 1 ? '<span class="tag neg">vence</span>' : ""}</td>`}<td class="acts">${sel ? "" : `<button class="train-btn" data-renew="${p.id}"${p.ctr >= 3 ? " disabled" : ""}>Renovar</button>${p.age != null && p.age <= 23 ? `<button class="train-btn" data-loan="${p.id}">Emprestar</button>` : ""}`}<button class="train-btn" data-sell="${p.id}">Vender</button></td></tr>`;
+    }).join("");
     const p = selP != null && pl(selP), d = p ? `<div class="detail">${GRP.map(([t, ks]) => `<div><h4>${t}</h4>${ks.split(" ").map(k => `<p>${AT[k]}<b>${p.at[k]}</b></p>`).join("")}</div>`).join("")}</div>` : "";
-    return `${C.club.sel ? "" : `<div class="controls"><button class="primary-button" data-renewall>Renovar todos os contratos vencendo</button></div>`}<p class="note">${C.squad.length} atletas,  Clique em uma atleta para ver os atributos. ${sel ? "" : `Salários são por rodada. Contratos que vencem ao fim da temporada deixam o clube se não forem renovados. Empréstimo só para atletas de até 23 anos.`} Treinar custa ${money(8000)} e gasta energia (1 vez por rodada). Atributos e algumas posições são estimativas do jogo.</p><div class="table-wrap"><table class="wide"><thead><tr><th>Atleta</th><th>Posição</th><th class="n">Idade</th><th>Nota</th><th class="n">Potencial</th>${sel ? "" : "<th>Salário</th><th>Contrato</th>"}<th></th></tr></thead><tbody>${rows}</tbody></table></div>${d}`;
+    return `${C.club.sel ? "" : `<div class="controls"><button class="primary-button" data-renewall>Renovar todos os contratos vencendo</button></div>`}<p class="note">${C.squad.length} atletas. Clique em uma atleta para ver os atributos; a marcação <span class="tag starter">Titular</span> mostra quem está na quadra. ${sel ? "" : `Salários são por rodada. Contratos que vencem ao fim da temporada deixam o clube se não forem renovados. Empréstimo só para atletas de até 23 anos.`} Treinar custa ${money(TRAIN_COST)} e gasta energia (1 vez por rodada). Atributos e algumas posições são estimativas do jogo.</p>${bar}<div class="table-wrap"><table class="wide"><thead><tr><th>Atleta</th><th>Posição</th><th class="n">Idade</th><th>Nota</th><th class="n">Potencial</th>${sel ? "" : "<th>Salário</th><th>Contrato</th>"}<th></th></tr></thead><tbody>${rows}</tbody></table></div>${d}`;
   },
   match() {
     const c = C; if (c.round >= c.sched.length) return endBox();
-    const m = c.sched[c.round].find(mine); if (!m) return `<div class="match-card"><div class="team"><b>Rodada de folga</b></div><div class="match-foot"><button class="primary-button" data-act="quick">Avançar rodada</button></div></div>`;
-    if (!M) return `<h3>Próxima partida</h3><p class="note">${esc(c.teams[m[0]].name)} x ${esc(c.teams[m[1]].name)}. Ajuste a escalação antes de começar.</p>${ctl()}${courtHTML()}<div class="controls"><button class="primary-button" data-act="live">Iniciar partida</button><button class="ghost-button" data-act="quick">Simular rodada</button></div>`;
+    const m = c.sched[c.round].find(mine); if (!m) return `<div class="match-card"><div class="team"><b>Rodada de folga</b></div><div class="match-foot"><button class="primary-button" data-act="quick">Avançar rodada</button><button class="ghost-button" data-act="skipseason">Simular temporada</button></div></div>`;
+    if (!M) return `<h3>Próxima partida</h3><p class="note">${esc(c.teams[m[0]].name)} x ${esc(c.teams[m[1]].name)}. Ajuste a escalação antes de começar.</p>${ctl()}${courtHTML()}<div class="controls"><button class="primary-button" data-act="live">Iniciar partida</button><button class="ghost-button" data-act="quick">Simular rodada</button><button class="ghost-button" data-act="skipseason">Simular temporada</button></div>`;
     const o = c.teams[M.opp];
     return `<div class="board"><div><small>${esc(c.club.name)}</small><b>${M.cur[0]}</b><small>sets ${M.w[0]}</small></div><span>x</span><div><small>${esc(o.name)}</small><b>${M.cur[1]}</b><small>sets ${M.w[1]}</small></div></div>${ctl()}
     <div class="controls"><button class="primary-button" data-act="pt">Próximo ponto</button><button class="ghost-button" data-act="set">Simular set</button><button class="ghost-button" data-act="end">Simular até o fim</button><button class="ghost-button" data-act="to"${M.to ? "" : " disabled"}>Pedir tempo (${M.to})</button></div>
@@ -443,18 +518,20 @@ const V = {
     <h3 style="margin-top:24px">Empréstimos</h3>${LN || '<p class="note">Nenhuma atleta emprestada. Na aba Elenco, use Emprestar em atletas de até 23 anos que jogam pouco.</p>'}`;
   },
   youth() {
-    const c = C, busy = c.scouts.length, cap = 1 + c.staff.olh;
+    const c = C, busy = c.scouts.length, cap = scoutCap(c), xs = c.xscouts || 0;
     const sc = c.scouts.map(s => `<div class="staff-row"><div><b>Olheiros no ${REG[s.reg][0]}</b><br><small>Voltam em ${s.left} rodada${s.left > 1 ? "s" : ""}.</small></div></div>`).join("");
-    const rows = c.youth.map(p => `<tr><td>${esc(p.name)}</td><td>${p.pos}</td><td class="n">${p.age}</td><td class="n">${p.ovr}/${p.at.pot}</td><td>${money(price(p) * .8 | 0)}</td><td class="acts"><button class="train-btn" data-yprom="${p.id}">Promover</button><button class="train-btn" data-ysell="${p.id}">Vender</button><button class="train-btn" data-ydrop="${p.id}">Dispensar</button></td></tr>`).join("");
+    const rows = c.youth.map(p => `<tr data-yrow="${p.id}"><td>${esc(p.name)}</td><td>${p.pos}</td><td class="n">${p.age}</td><td class="n">${p.ovr}/${p.at.pot}</td><td>${money(price(p) * .8 | 0)}</td><td class="acts"><button class="train-btn" data-ytrain="${p.id}"${canTrain(p) ? "" : " disabled"}>${p.trained === tKey() ? "Treinou" : p.ovr >= p.at.pot ? "No máximo" : "Treinar"}</button><button class="train-btn" data-yprom="${p.id}">Promover</button><button class="train-btn" data-ysell="${p.id}">Vender</button><button class="train-btn" data-ydrop="${p.id}">Dispensar</button></td></tr>`).join("");
+    const y = selY != null && c.youth.find(x => x.id === selY), d = y ? `<div class="detail"><h4 style="grid-column:1/-1">${esc(y.name)}</h4>${GRP.map(([t, ks]) => `<div><h4>${t}</h4>${ks.split(" ").map(k => `<p>${AT[k]}<b>${y.at[k]}</b></p>`).join("")}</div>`).join("")}</div>` : "";
+    const nTr = c.youth.filter(canTrain).length;
     return `<p class="note">Envie olheiros às regiões do país, treine as promessas na base e promova aos poucos para o elenco principal, ou venda os talentos formados. A base comporta ${MAX_YOUTH} atletas (${c.youth.length} agora) e custa ${money(1500)} por atleta a cada rodada. Aos 20 anos a promessa deixa a base. As promessas são criadas pelo jogo.</p>
-    <h3>Olheiros (${busy} de ${cap} em missão)</h3><p class="note">Regiões que custam mais têm potencial médio maior. Cada nível do chefe de olheiros (aba Comissão) libera mais uma missão, encurta a viagem e melhora o potencial.</p>
-    <div class="controls">${REG.map(([n, cost], i) => `<button class="ghost-button" data-scout="${i}"${busy >= cap ? " disabled" : ""}>${n} · ${money(cost)}</button>`).join("")}</div>${sc}
-    <h3 style="margin-top:24px">Promessas</h3>${c.youth.length ? `<div class="table-wrap"><table class="wide"><thead><tr><th>Atleta</th><th>Posição</th><th class="n">Idade</th><th class="n">Nota/Pot.</th><th>Venda</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="note">Nenhuma promessa ainda. Envie olheiros a uma região.</p>'}`;
+    <h3>Olheiros (${busy} de ${cap} em missão)</h3><p class="note">Regiões que custam mais têm potencial médio maior. Cada nível do chefe de olheiros (aba Comissão) libera mais uma missão, encurta a viagem e melhora o potencial. Você também pode contratar olheiros extras (${xs} de ${XSC_MAX}).</p>
+    <div class="controls">${REG.map(([n, cost], i) => `<button class="ghost-button" data-scout="${i}"${busy >= cap ? " disabled" : ""}>${n} · ${money(cost)}</button>`).join("")}<button class="primary-button" data-xscout${xs >= XSC_MAX ? " disabled" : ""}>Contratar olheiro extra · ${money(XSC_COST)}</button></div>${sc}
+    <h3 style="margin-top:24px">Promessas</h3>${c.youth.length ? `<div class="controls"><button class="primary-button" data-trainall="youth"${nTr ? "" : " disabled"}>Treinar toda a base (${nTr} · ${money(nTr * YTRAIN_COST)})</button><span class="note">Treino da base: ${money(YTRAIN_COST)} por atleta, 1 vez por rodada. Clique em uma promessa para ver os atributos.</span></div><div class="table-wrap"><table class="wide"><thead><tr><th>Atleta</th><th>Posição</th><th class="n">Idade</th><th class="n">Nota/Pot.</th><th>Venda</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${d}` : '<p class="note">Nenhuma promessa ainda. Envie olheiros a uma região.</p>'}`;
   },
   fin() {
     const c = C, inc = income(c), pay = payroll(c), stf = staffCost(c), yc = youthCost(c), exp = c.squad.filter(p => p.ctr <= 1), sel = c.club.sel;
     const st = (l, v, cls = "") => `<div class="stat ${cls}"><small>${l}</small><strong>${v}</strong></div>`;
-    return `<p class="note">Valores por rodada. Vitórias rendem bônus de ${money(winBonus(c))} e derrotas, metade disso de bilheteria. A premiação de fim de temporada depende da colocação, e a diretoria paga um bônus se as duas metas forem cumpridas.</p>
+    return `<p class="note">Valores por rodada. Vitórias rendem bônus de ${money(winBonus(c))} e derrotas, metade disso de bilheteria. O saldo da rodada nunca fica negativo: a diretoria cobre o déficit operacional. No início de cada temporada você recebe uma cota de patrocínio e TV (${money(startCash(c))} agora) e títulos de torneio pagam bônus. A premiação de fim de temporada depende da colocação, e a diretoria paga um bônus se as duas metas forem cumpridas.</p>
     <div class="stats fin-stats">${st("Receita", money(inc))}${sel ? "" : st("Folha salarial", "-" + money(pay))}${st("Comissão técnica", "-" + money(stf))}${sel ? "" : st("Base", "-" + money(yc))}${st("Saldo", money(net(c)), net(c) < 0 ? "warn" : "")}</div>
     <h3 style="margin-top:24px">Metas da diretoria</h3>
     <div class="result"><span>Terminar entre os ${c.goals.pos} primeiros</span><span>agora ${myPos()}º</span></div>
@@ -472,7 +549,7 @@ const V = {
   },
   sels() { return `<p class="note">Seleções com elencos da VNL 2026. A força é uma estimativa do jogo. Com reputação 70 ou mais você pode receber convites para dirigir uma seleção.</p><div class="table-wrap"><table><thead><tr><th>Seleção</th><th class="n">Força</th><th class="n">Atletas listadas</th></tr></thead><tbody>${[...sels].sort((a, b) => b.rating - a.rating).map(x => `<tr><td>${esc(x.nome)}</td><td class="n">${x.rating}</td><td class="n">${POSN.reduce((n, p) => n + (x[p]?.length || 0), 0)}</td></tr>`).join("")}</tbody></table></div>` },
   staff() {
-    return `<p class="note">A comissão treina o elenco automaticamente a cada rodada. Cada nível custa ${money(10000)} por rodada. O chefe de olheiros libera missões e melhora as promessas da aba Base.</p>${STAFF.filter(([k]) => !(C.club.sel && k === "olh")).map(([k, n]) => { const l = C.staff[k]; return `<div class="staff-row"><div><b>${n}</b><br><small>Nível ${l} de 3</small></div>${l < 3 ? `<button class="ghost-button" data-staff="${k}">${l ? "Melhorar" : "Contratar"} · ${money(100000 * (l + 1))}</button>` : "<span class='tag'>máximo</span>"}</div>` }).join("")}`;
+    return `<p class="note">A comissão treina o elenco automaticamente a cada rodada. Cada nível custa ${money(STAFF_COST)} por rodada. O chefe de olheiros libera missões e melhora as promessas da aba Base.</p>${STAFF.filter(([k]) => !(C.club.sel && k === "olh")).map(([k, n]) => { const l = C.staff[k]; return `<div class="staff-row"><div><b>${n}</b><br><small>Nível ${l} de 3</small></div>${l < 3 ? `<button class="ghost-button" data-staff="${k}">${l ? "Melhorar" : "Contratar"} · ${money(100000 * (l + 1))}</button>` : "<span class='tag'>máximo</span>"}</div>` }).join("")}`;
   },
   news() { return C.news.length ? `<ul class="log">${C.news.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : `<p class="note">Sem notícias ainda. Jogue a primeira rodada.</p>` },
   offers() {
@@ -485,7 +562,7 @@ const V = {
 
 /* ---------- eventos do painel ---------- */
 $("#dash").onclick = e => {
-  const g = s => e.target.closest(s), v = g("[data-view]"), a = g("[data-act]")?.dataset.act, sl = g("[data-slot]"), put = g("[data-put]"), p = g("[data-p]"), sell_ = g("[data-sell]"), b = g("[data-buy]"), st = g("[data-staff]"), of = g("[data-offer]"), ren = g("[data-renew]"), ln = g("[data-loan]"), fr = g("[data-free]"), sc = g("[data-scout]"), yp = g("[data-yprom]"), ys = g("[data-ysell]"), yd = g("[data-ydrop]");
+  const g = s => e.target.closest(s), v = g("[data-view]"), a = g("[data-act]")?.dataset.act, sl = g("[data-slot]"), put = g("[data-put]"), p = g("[data-p]"), sell_ = g("[data-sell]"), b = g("[data-buy]"), st = g("[data-staff]"), of = g("[data-offer]"), ren = g("[data-renew]"), ln = g("[data-loan]"), fr = g("[data-free]"), sc = g("[data-scout]"), yp = g("[data-yprom]"), ys = g("[data-ysell]"), yd = g("[data-ydrop]"), yt = g("[data-ytrain]"), ta = g("[data-trainall]"), xs = g("[data-xscout]"), yr = g("[data-yrow]"), sqc = g("[data-sqclear]");
   if (v) { view = v.dataset.view; render() }
   else if (sl) { const i = +sl.dataset.slot; if (selSlot != null && selSlot !== i) { [C.lineup[selSlot], C.lineup[i]] = [C.lineup[i], C.lineup[selSlot]]; selSlot = null } else selSlot = selSlot === i ? null : i; save(); render() }
   else if (put) { if (selSlot == null) return toast("Escolha primeiro uma posição na quadra."); if (M) { if (M.subs >= 6) return toast("Limite de 6 substituições neste set."); M.subs++; M.fat = Math.max(0, M.fat - 1); M.log.unshift("Substituição feita.") } C.lineup[selSlot] = +put.dataset.put; selSlot = null; save(); render() }
@@ -497,7 +574,12 @@ $("#dash").onclick = e => {
   else if (yd) youthAct("ydrop", +yd.dataset.ydrop);
   else if (sc) scout(+sc.dataset.scout);
   else if (fr) signFree(+fr.dataset.free);
+  else if (yt) trainYouth(+yt.dataset.ytrain);
+  else if (ta) trainAll(ta.dataset.trainall);
+  else if (xs) buyScout();
+  else if (sqc) { sqF = { q: "", pos: "", role: "" }; render() }
   else if (p) { selP = +p.dataset.p; render() }
+  else if (yr) { selY = +yr.dataset.yrow; render() }
   else if (b) { const [i, f] = b.dataset.buy.split(":"); buy(+i, +f) }
   else if (st) { const k = st.dataset.staff, cost = 100000 * (C.staff[k] + 1); if (C.budget < cost) return toast("Caixa insuficiente."); C.budget -= cost; C.staff[k]++; save(); render() }
   else if (of) { const exp = C.fired || C.club.sel ? 0 : C.squad.filter(x => x.ctr <= 1).length; if (!of.dataset.offer && exp && !confirm(`${exp} atleta(s) terminam o contrato e vão embora se você não renovar. Continuar mesmo assim?`)) return; nextSeason(of.dataset.offer || null) }
@@ -510,11 +592,13 @@ $("#dash").onclick = e => {
   else if (a === "auto") { autoLineup(C); save(); render() }
   else if (a === "close-score") { C.last = null; save(); render() }
   else if (a === "live") { C.last = null; startMatch() }
+  else if (a === "skipseason") skipSeason();
   else if (a === "quick") { M = null; view = "home"; finishRound(null); scrollTo(0, 0) }
   else if (a === "pt") advance("pt"); else if (a === "set") advance("set"); else if (a === "end") advance("end");
   else if (a === "to" && M?.to) { M.to--; M.boost = 3; M.streak = 0; M.fat = Math.max(0, M.fat - 1); M.log.unshift("Tempo técnico: time volta mais focado."); render() }
 };
 $("#dash").onchange = e => { if ("league" in e.target.dataset) { league = e.target.value; return render() } const s = e.target.dataset.sel; if (s) { C[s] = e.target.value; save(); render() } };
+$("#dash").addEventListener("input", e => { const k = e.target.dataset.sqf; if (k) { sqF[k] = e.target.value; applySqF() } });
 $("#newCareerTop").onclick = () => { C = null; M = null; render() };
 
 /* ---------- nova carreira ---------- */

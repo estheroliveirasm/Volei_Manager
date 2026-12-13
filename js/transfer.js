@@ -1,11 +1,10 @@
 /* ---------- janela de transferências e estatísticas ---------- */
 NAV.splice(NAV.findIndex(n => n[0] === "table"), 0, ["stats", "Estatísticas"]);
 
-/* janela: 3 rodadas no início e 3 no meio da temporada */
-const midRound = () => Math.floor(C.sched.length / 2);
-const windowOpen = () => C.round < 3 || (C.round >= midRound() && C.round < midRound() + 3);
-const windowText = () => windowOpen() ? `Janela aberta: fecha após a rodada ${C.round < 3 ? 3 : midRound() + 3}.`
-  : C.round < midRound() ? `Janela fechada: reabre após a rodada ${midRound()}.` : "Janela fechada até a próxima temporada.";
+/* janela: aberta quase a temporada toda, fecha só nas últimas 6 rodadas */
+const windowEnd = () => Math.max(4, C.sched.length - 6);
+const windowOpen = () => C.round < windowEnd();
+const windowText = () => windowOpen() ? `Janela aberta: fecha após a rodada ${windowEnd()}.` : "Janela fechada até a próxima temporada.";
 const closed = () => toast("A janela de transferências está fechada.");
 const [b0, f0, l0, s0] = [buy, signFree, loan, sell];
 buy = (...a) => windowOpen() ? b0(...a) : closed();
@@ -43,9 +42,8 @@ $("#dash").addEventListener("click", e => {
 /* estatísticas dos jogos da liga */
 const WEIGHT = { atk: { Oposta: 5, Ponteira: 4, Central: 2.5, Levantadora: .6 }, blq: { Central: 5, Oposta: 2, Ponteira: 1.5, Levantadora: 1 } };
 const stat = p => { if (p.st?.s !== C.season) p.st = { s: C.season, j: 0, pts: 0, blq: 0, ace: 0, mvp: 0 }; return p.st };
-function record(match) {
+function simStats(total) {
   const six = C.lineup.slice(0, 6).map(id => pl(id)), game = new Map(six.map(p => [p, { pts: 0, blq: 0, ace: 0 }]));
-  const total = match.sets.reduce((t, s) => t + s[match.h ? 1 : 0], 0);
   for (let i = 0; i < total; i++) {
     if (Math.random() > .75) continue; // erro da adversária
     const x = Math.random(), type = x < .8 ? "atk" : x < .93 ? "blq" : "ace";
@@ -54,6 +52,15 @@ function record(match) {
     while (r > w[k]) r -= w[k++];
     const g = game.get(six[k]); g.pts++; if (type !== "atk") g[type]++;
   }
+  return game;
+}
+/* estatísticas das atletas do seu clube dentro de um torneio (usadas no prêmio de melhor jogadora) */
+function addCupStats(cup, total) {
+  const st = (cup.pst ??= {});
+  simStats(total).forEach((g, p) => { const s = (st[p.id] ??= { name: p.name, pos: p.pos, j: 0, pts: 0, blq: 0, ace: 0 }); s.j++; s.pts += g.pts; s.blq += g.blq; s.ace += g.ace });
+}
+function record(match) {
+  const total = match.sets.reduce((t, s) => t + s[match.h ? 1 : 0], 0), game = simStats(total);
   C.lineup.forEach(id => stat(pl(id)).j++);
   game.forEach((g, p) => { const s = stat(p); s.pts += g.pts; s.blq += g.blq; s.ace += g.ace });
   const [best, g] = [...game].sort((a, b) => b[1].pts - a[1].pts)[0];
@@ -77,6 +84,7 @@ finishRound = ur => {
   statsFinish(ur);
   const m = C.results.find(r => r.round === round && mine(r));
   if (m) record(m);
+  if (leagueEnded() && C.awardSeason !== C.season) leagueAward();
   if (windowOpen() && Math.random() < .7) newBid();
   save(); render();
   if (m) popup("Placar final", scoreHTML());
